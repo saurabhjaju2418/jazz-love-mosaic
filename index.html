@@ -126,7 +126,7 @@
     box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(3px);
   }
   .taphint{
-    position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;
+    position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;max-width:92%;text-align:center;
     background:var(--primary);color:#fff;font-weight:800;font-size:.92rem;
     padding:11px 20px;border-radius:999px;border:0;box-shadow:var(--shadow);min-height:44px;
   }
@@ -623,7 +623,7 @@ html[data-theme="dark"] .btn.primary{background:linear-gradient(160deg,#f0567c,#
           </div>
           <div class="field">
             <label for="detail" data-i18n="detail">Word size &amp; detail</label>
-            <input type="range" id="detail" min="0" max="100" step="1" value="80" />
+            <input type="range" id="detail" min="0" max="100" step="1" value="86" />
             <div class="range-row"><span data-i18n="bigWords">Bigger words</span><b id="detailVal"></b><span data-i18n="fineDetail">Finer detail</span></div>
             <p class="fhint" data-i18n="detailHint">Finer detail makes the face clearer from far away. Bigger words are easier to read up close.</p>
           </div>
@@ -1016,6 +1016,23 @@ I18N.hi.phaseDone="आपकी फोटो, प्यार के शब्�
 I18N.mr.phasePhoto="तुमचा फोटो"; I18N.mr.phaseSketch="अगदी अचूक रंगांचे स्केच बनत आहे…"; I18N.mr.phaseSlicing="स्केचचे छोटे-छोटे स्लाइस कापले जात आहेत…";
 I18N.mr.phaseWriting="प्रत्येक स्लाइसच्या रंगात “I love you” लिहिले जात आहे… {p}%";
 I18N.mr.phaseDone="तुमचा फोटो, प्रेमाच्या शब्दांत.";
+I18N.hi.creating="आपकी मोज़ेक बन रही है…"; I18N.hi.skip="छोड़ें"; I18N.hi.transforming="देखिए, आपकी फोटो प्यार के शब्दों में बदल रही है…";
+I18N.mr.creating="तुमची मोज़ेक बनत आहे…"; I18N.mr.skip="वगळा"; I18N.mr.transforming="पहा, तुमचा फोटो प्रेमाच्या शब्दांत बदलत आहे…";
+I18N.bn.creating="আপনার মোজাইক তৈরি হচ্ছে…"; I18N.bn.skip="বাদ দিন"; I18N.bn.transforming="দেখুন, আপনার ছবি ভালোবাসার শব্দে বদলে যাচ্ছে…";
+I18N.bn.phasePhoto="আপনার ছবি"; I18N.bn.phaseSketch="হুবহু রঙের স্কেচ আঁকা হচ্ছে…"; I18N.bn.phaseSlicing="স্কেচকে ছোট ছোট টুকরোয় কাটা হচ্ছে…";
+I18N.bn.phaseWriting="প্রতিটি টুকরোর রঙে অক্ষর বসানো হচ্ছে… {p}%"; I18N.bn.phaseDone="আপনার ছবি, ভালোবাসায় লেখা।";
+I18N.ur.creating="آپ کی موزیک بن رہی ہے…"; I18N.ur.skip="چھوڑیں"; I18N.ur.transforming="دیکھیں، آپ کی تصویر محبت کے الفاظ میں بدل رہی ہے…";
+I18N.ur.phasePhoto="آپ کی تصویر"; I18N.ur.phaseSketch="عین رنگوں کا خاکہ بن رہا ہے…"; I18N.ur.phaseSlicing="خاکے کو چھوٹے چھوٹے ٹکڑوں میں کاٹا جا رہا ہے…";
+I18N.ur.phaseWriting="ہر ٹکڑے کے رنگ میں حروف بھرے جا رہے ہیں… {p}%"; I18N.ur.phaseDone="آپ کی تصویر، محبت میں لکھی ہوئی۔";
+I18N.ar.creating="جارٍ إنشاء فسيفسائك…"; I18N.ar.skip="تخطَّ"; I18N.ar.transforming="شاهد صورتك تتحول إلى كلمات حب…";
+I18N.ar.phasePhoto="صورتك"; I18N.ar.phaseSketch="جارٍ رسم المخطط بالألوان نفسها…"; I18N.ar.phaseSlicing="جارٍ تقطيع المخطط إلى شرائح صغيرة…";
+I18N.ar.phaseWriting="جارٍ ملء المخطط بحروف بلون كل شريحة… {p}%"; I18N.ar.phaseDone="صورتك، مكتوبة بالحب.";
+I18N.es.creating="Creando tu mosaico…"; I18N.es.skip="Saltar"; I18N.es.transforming="Mira tu foto convertirse en palabras de amor…";
+I18N.es.phasePhoto="Tu foto"; I18N.es.phaseSketch="Dibujando el boceto en color exacto…"; I18N.es.phaseSlicing="Cortando el boceto en trocitos…";
+I18N.es.phaseWriting="Rellenando el boceto con letras del color de cada trozo… {p}%"; I18N.es.phaseDone="Tu foto, escrita en amor.";
+I18N.fr.creating="Création de votre mosaïque…"; I18N.fr.skip="Passer"; I18N.fr.transforming="Regardez votre photo devenir des mots d'amour…";
+I18N.fr.phasePhoto="Votre photo"; I18N.fr.phaseSketch="Dessin du croquis en couleurs exactes…"; I18N.fr.phaseSlicing="Découpe du croquis en toutes petites tranches…";
+I18N.fr.phaseWriting="Remplissage du croquis avec des lettres de la couleur de chaque tranche… {p}%"; I18N.fr.phaseDone="Votre photo, écrite en amour.";
 I18N.en.playZoom="Watch it being made"; I18N.hi.playZoom="बनते हुए देखें"; I18N.mr.playZoom="बनताना पहा";
 I18N.en.lede='Add a photo and watch it being made: first an exact colour sketch of it forms, then the sketch is cut into tiny slices and each slice is filled with <strong>“I love you”</strong> letters in exactly that slice’s colour — slowly, slice by slice, until the exact sketch is made of letters.';
 I18N.hi.lede='फोटो डालिए और बनते हुए देखिए: पहले फोटो के छोटे-छोटे स्लाइस कटेंगे, फिर हर स्लाइस के अपने रंग में कई भाषाओं में <strong>“I love you”</strong> लिखा जाएगा — धीरे-धीरे, स्लाइस दर स्लाइस, जब तक पूरी फोटो अक्षरों की स्केच बनकर फिर सामने न आ जाए।';
@@ -1033,9 +1050,9 @@ var W = 1440, H = 1800, MARGIN = 56, BOTTOM = 170;
 var ART = {x:MARGIN, y:MARGIN, w:W-2*MARGIN, h:H-MARGIN-BOTTOM};
 var state = {
   lang:"en", mode:"langs", collection:"all", style:"photo",
-  detail:80, contrast:60, photoZoom:100, photoY:32, photoX:50,
+  detail:86, contrast:60, photoZoom:100, photoY:32, photoX:50,
   signature:true, isDemo:true, source:null, sourceName:"",
-  paperMode:false, autoCrop:null,
+  paperMode:false, autoCrop:null, faceBox:null,
   viewZoom:1, panX:0, panY:0
 };
 var STYLES = {
@@ -1131,6 +1148,118 @@ var mosaicSlices=[];      // {x,y,w,h,word,tint,col,alpha} in ART coordinates
 var mosaicFontPx=11;
 function lumOf(c){ return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255; }
 function medianOf(vals){ vals.sort(function(a,b){return a-b;}); return vals[Math.floor(vals.length/2)]; }
+
+/* Generic subject / face detection — works for any photo, nothing is
+   tuned to one picture. A saliency grid is built from skin-tone
+   likelihood (broad YCbCr cluster, all skin tones), saturation and
+   local edge detail, with a gentle centre prior. The strongest
+   connected region becomes the subject ellipse; that region then gets
+   extra highlight, colour and sharpness while the background settles
+   back a little, so the face/subject highlights the way it does in
+   the original photo. Photos with no face fall back to the most
+   salient subject region, and then to a mild centre highlight. */
+function detectSubject(data,w,h){
+  var CELL=6, gw=Math.max(8,Math.floor(w/CELL)), gh=Math.max(8,Math.floor(h/CELL));
+  var sal=new Float32Array(gw*gh), skin=new Float32Array(gw*gh);
+  var lumG=new Float32Array(gw*gh), satG=new Float32Array(gw*gh);
+  var skinCells=0;
+  for(var gy=0;gy<gh;gy++) for(var gx=0;gx<gw;gx++){
+    var r=0,g=0,b=0,n=0;
+    for(var oy=1;oy<CELL;oy+=3) for(var ox=1;ox<CELL;ox+=3){
+      var px=Math.min(w-1,gx*CELL+ox), py=Math.min(h-1,gy*CELL+oy);
+      var i=(py*w+px)*4; r+=data[i]; g+=data[i+1]; b+=data[i+2]; n++;
+    }
+    r/=n; g/=n; b/=n;
+    var gi=gy*gw+gx, mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+    lumG[gi]=(0.2126*r+0.7152*g+0.0722*b)/255;
+    satG[gi]=mx>0?(mx-mn)/mx:0;
+    // Skin likelihood: distance from the centre of the broad skin
+    // cluster in chroma space, gated by warm-channel ordering.
+    var cb=128-0.168*r-0.331*g+0.5*b, cr=128+0.5*r-0.419*g-0.081*b;
+    var dcb=(cb-102)/19, dcr=(cr-153)/15;
+    var sk=Math.max(0,1-(dcb*dcb+dcr*dcr));
+    // Tight enough that warm lights, wood and beige clothing do not
+    // read as skin: real skin is warm, moderately saturated, r well
+    // above b.
+    if(r<55||r<g-8||r-b<16||mx-mn<14||satG[gi]<0.14||satG[gi]>0.64) sk=0;
+    skin[gi]=sk;
+    if(sk>0.35) skinCells++;
+  }
+  var hasFace=skinCells>gw*gh*0.003;
+  for(var y2=0;y2<gh;y2++) for(var x2=0;x2<gw;x2++){
+    var j=y2*gw+x2;
+    var edge=0;
+    if(x2>0) edge=Math.max(edge,Math.abs(lumG[j]-lumG[j-1]));
+    if(x2<gw-1) edge=Math.max(edge,Math.abs(lumG[j]-lumG[j+1]));
+    if(y2>0) edge=Math.max(edge,Math.abs(lumG[j]-lumG[j-gw]));
+    if(y2<gh-1) edge=Math.max(edge,Math.abs(lumG[j]-lumG[j+gw]));
+    edge=clamp(edge*3.2,0,1);
+    var nx=(x2+0.5)/gw-0.5, ny=(y2+0.5)/gh-0.38;
+    var centre=Math.exp(-(nx*nx/0.13+ny*ny/0.14));   // gentle centre prior
+    sal[j]=hasFace
+      ? (0.72*skin[j]+0.16*edge+0.12*satG[j])*(0.45+0.55*centre)
+      : (0.45*satG[j]+0.40*edge+0.15*Math.abs(lumG[j]-0.5)*2)*(0.40+0.60*centre);
+  }
+  // Smooth so a face reads as one region, not scattered pixels.
+  for(var pass=0;pass<2;pass++){
+    var src=sal.slice();
+    for(var sy=0;sy<gh;sy++) for(var sx=0;sx<gw;sx++){
+      var sum=0,cnt=0;
+      for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){
+        var xx=sx+dx, yy=sy+dy;
+        if(xx<0||yy<0||xx>=gw||yy>=gh) continue;
+        sum+=src[yy*gw+xx]; cnt++;
+      }
+      sal[sy*gw+sx]=sum/cnt;
+    }
+  }
+  var peak=0, peakI=0, salMin=Infinity;
+  for(var k=0;k<gw*gh;k++){ if(sal[k]>peak){ peak=sal[k]; peakI=k; } if(sal[k]<salMin) salMin=sal[k]; }
+  if(peak<0.08 || (!hasFace && peak<0.20)){   // uniform/low-contrast frame: no real subject
+    return {cx:0.5,cy:0.42,rx:0.34,ry:0.34,strength:0.35,face:false};
+  }
+  // Connected region around the peak; raise the bar if it swallows
+  // most of the frame (busy background).
+  var region=null;
+  for(var thrF=0.55;thrF<=0.92;thrF+=0.09){
+    var thr=peak*thrF, seen=new Uint8Array(gw*gh), stack=[peakI], cells=[];
+    seen[peakI]=1;
+    while(stack.length){
+      var cur=stack.pop(); cells.push(cur);
+      var cx2=cur%gw, cy2=(cur/gw)|0;
+      var nb=[cx2>0?cur-1:-1,cx2<gw-1?cur+1:-1,cy2>0?cur-gw:-1,cy2<gh-1?cur+gw:-1];
+      for(var q=0;q<4;q++){
+        var ni=nb[q];
+        if(ni>=0&&!seen[ni]&&sal[ni]>=thr){ seen[ni]=1; stack.push(ni); }
+      }
+    }
+    region=cells;
+    if(cells.length<gw*gh*0.42) break;
+  }
+  var wsum=0,cxW=0,cyW=0,minX=gw,maxX=0,minY=gh,maxY=0;
+  region.forEach(function(ci){
+    var px2=ci%gw, py2=(ci/gw)|0, wgt=sal[ci]+0.001;
+    wsum+=wgt; cxW+=(px2+0.5)*wgt; cyW+=(py2+0.5)*wgt;
+    if(px2<minX)minX=px2; if(px2>maxX)maxX=px2;
+    if(py2<minY)minY=py2; if(py2>maxY)maxY=py2;
+  });
+  var bw=(maxX-minX+1)/gw, bh=(maxY-minY+1)/gh;
+  // Expand from the detected core (face) to head-and-shoulders so the
+  // whole subject highlights, hair and clothing included.
+  var rx=clamp(bw*0.5*(hasFace?1.45:1.35),0.20,0.38);
+  var ry=clamp(bh*0.5*(hasFace?1.40:1.35),0.20,0.42);
+  return {
+    // Blend the detected region toward the frame centre: warm
+    // backgrounds can pull the raw centroid, and the subject a user
+    // frames is near the centre, so the highlight ellipse always
+    // covers the face while still following it around the frame.
+    cx:clamp(0.55*(cxW/wsum/gw)+0.45*0.5,0.08,0.92),
+    cy:clamp(0.70*(cyW/wsum/gh)+0.30*0.40+(hasFace?ry*0.16:0),0.08,0.94),
+    rx:rx, ry:ry,
+    strength:hasFace?clamp(0.55+peak*0.6,0.55,1):0.55,
+    face:hasFace
+  };
+}
 function render(){
   var canvas=$("art"), ctx=canvas.getContext("2d");
   var style=STYLES[state.style];
@@ -1139,8 +1268,10 @@ function render(){
   var sctx=sampleCanvas.getContext("2d");
   sctx.fillStyle=style.bg; sctx.fillRect(0,0,ART.w,ART.h);
   var src=state.source;
+  var srcW=0, srcH=0, visX=0, visY=0, visW=0, visH=0;
   if(src){
     var sw=src.naturalWidth||src.width, sh=src.naturalHeight||src.height;
+    srcW=sw; srcH=sh;
     var zoom=state.isDemo?1:state.photoZoom/100;
     if(state.autoCrop && !state.isDemo){
       // Sketch on paper: the subject was auto-cropped to the ink, so it
@@ -1149,12 +1280,14 @@ function render(){
       var rw=cr.w/zoom, rh=cr.h/zoom;
       var rx=cr.x+(cr.w-rw)*(state.photoX/100);
       var ry=cr.y+(cr.h-rh)*(state.photoY/100);
+      visX=rx; visY=ry; visW=rw; visH=rh;
       sctx.drawImage(src,rx,ry,rw,rh,0,0,ART.w,ART.h);
     }else{
       var scale=Math.max(ART.w/sw, ART.h/sh)*zoom;
       var dw=sw*scale, dh=sh*scale;
       var dx=state.isDemo?(ART.w-dw)/2:(ART.w-dw)*(state.photoX/100);
       var dy=state.isDemo?(ART.h-dh)/2:(ART.h-dh)*(state.photoY/100);
+      visX=-dx/scale; visY=-dy/scale; visW=ART.w/scale; visH=ART.h/scale;
       sctx.drawImage(src,dx,dy,dw,dh);
     }
   }
@@ -1167,11 +1300,40 @@ function render(){
   sketchCanvas.width=skw; sketchCanvas.height=skh;
   var skctx=sketchCanvas.getContext("2d");
   skctx.drawImage(sampleCanvas,0,0,skw,skh);
+  // Generic subject/face region for this photo (skipped for paper
+  // sketches, where the ink must stay exact). maskAt gives a soft
+  // 0..1 feathered ellipse over the subject at sketch coordinates.
+  var subject=null;
+  try{
+    if(!paperInk && state.faceBox && !state.isDemo && visW>0 && srcW>0){
+      // The browser's own face detector found the face in this photo:
+      // highlight exactly there, wherever it sits in the frame.
+      var fb=state.faceBox;
+      var fcx=((fb.x+fb.w/2)*srcW-visX)/visW;
+      var fcy=((fb.y+fb.h/2)*srcH-visY)/visH;
+      if(fcx>-0.1&&fcx<1.1&&fcy>-0.1&&fcy<1.1){
+        var frx=clamp(fb.w*srcW/visW*0.95,0.20,0.40);
+        var fry=clamp(fb.h*srcH/visH*0.95,0.20,0.44);
+        subject={cx:clamp(fcx,0.08,0.92),cy:clamp(fcy+fry*0.14,0.08,0.94),
+                 rx:frx,ry:fry,strength:1,face:true};
+      }
+    }
+    if(!paperInk && !subject) subject=detectSubject(skctx.getImageData(0,0,skw,skh).data,skw,skh);
+  }catch(e){ subject=null; }
+  function maskAt(x,y){
+    if(!subject) return 0;
+    var dx=(x/skw-subject.cx)/subject.rx, dy=(y/skh-subject.cy)/subject.ry;
+    var d2=dx*dx+dy*dy;
+    if(d2>=1.44) return 0;
+    var f=clamp((1.44-d2)/1.15,0,1);
+    return f*f*(3-2*f)*subject.strength;
+  }
   try{
     var skImg=skctx.getImageData(0,0,skw,skh), sk=skImg.data;
     var lumArr=new Float32Array(skw*skh);
-    var levels=Math.round(lerp(26,10,contrastK));
+    var levels=Math.round(lerp(44,20,contrastK));
     var step=255/(levels-1);
+    var curveC=lerp(1.08,1.36,contrastK);
     for(var si=0;si<skw*skh;si++){
       var sr=sk[si*4], sg=sk[si*4+1], sb=sk[si*4+2];
       var sl=(0.2126*sr+0.7152*sg+0.0722*sb)/255;
@@ -1187,17 +1349,57 @@ function render(){
         var ol=(0.2126*out[0]+0.7152*out[1]+0.0722*out[2])/255;
         if(ol>0.30){ var kk=0.30/Math.max(ol,0.01); out=[out[0]*kk,out[1]*kk,out[2]*kk]; }
       }else{
-        out=[avg+(sr-avg)*1.12, avg+(sg-avg)*1.12, avg+(sb-avg)*1.12];
+        // Photo highlight, generic: inside the detected subject the
+        // colour, contrast and light are lifted so the face highlights
+        // like in the original photo; outside it settles back slightly
+        // so the subject stands out. Same treatment for every photo.
+        var m=maskAt(si%skw,(si/skw)|0);
+        var satF=1.14+0.16*m;
+        var cF=curveC+0.20*m-0.03*(1-m);
+        out=[avg+(sr-avg)*satF, avg+(sg-avg)*satF, avg+(sb-avg)*satF];
         out=out.map(function(v){
-          v=clamp(v,0,255);
-          v=255*Math.pow(v/255,0.92);            // gentle shadow lift only
-          return Math.round(v/step)*step;        // posterize
+          v=clamp(v,0,255)/255;
+          v=clamp((v-0.5)*cF+0.5,0,1);          // S-curve: shadows deepen, highlights lift
+          v=v*(1+0.09*m)+m*0.055*v*v;            // subject light lift, strongest in highlights
+          v=v*(1-0.09*(1-m)*(subject?subject.strength:0)); // background settles back
+          return Math.round(clamp(v,0,1)*255/step)*step;   // fine posterize
         });
       }
       sk[si*4]=clamp(Math.round(out[0]),0,255);
       sk[si*4+1]=clamp(Math.round(out[1]),0,255);
       sk[si*4+2]=clamp(Math.round(out[2]),0,255);
       sk[si*4+3]=255;
+    }
+    // Clarity / sharpness: unsharp mask against a blurred copy of the
+    // tones, stronger inside the subject so eyes, glasses, hair and
+    // facial detail stay crisp in the sketch (and therefore in the
+    // letters), gentler in the background.
+    if(!paperInk){
+      var blurR=5, blurTmp=new Float32Array(skw*skh), blurArr=new Float32Array(skw*skh);
+      for(var byy=0;byy<skh;byy++){
+        var acc=0, rowOff=byy*skw;
+        for(var bx0=-blurR;bx0<=blurR;bx0++) acc+=lumArr[rowOff+clamp(bx0,0,skw-1)];
+        for(var bxx=0;bxx<skw;bxx++){
+          blurTmp[rowOff+bxx]=acc/(2*blurR+1);
+          acc+=lumArr[rowOff+clamp(bxx+blurR+1,0,skw-1)]-lumArr[rowOff+clamp(bxx-blurR,0,skw-1)];
+        }
+      }
+      for(var bxx2=0;bxx2<skw;bxx2++){
+        var acc2=0;
+        for(var by0=-blurR;by0<=blurR;by0++) acc2+=blurTmp[clamp(by0,0,skh-1)*skw+bxx2];
+        for(var byy2=0;byy2<skh;byy2++){
+          blurArr[byy2*skw+bxx2]=acc2/(2*blurR+1);
+          acc2+=blurTmp[clamp(byy2+blurR+1,0,skh-1)*skw+bxx2]-blurTmp[clamp(byy2-blurR,0,skh-1)*skw+bxx2];
+        }
+      }
+      for(var uy=0;uy<skh;uy++) for(var ux=0;ux<skw;ux++){
+        var ui=uy*skw+ux, delta=lumArr[ui]-blurArr[ui];
+        if(Math.abs(delta)<0.004||Math.abs(delta)>0.30) continue;
+        var amt=delta*255*(0.28+0.75*maskAt(ux,uy));
+        sk[ui*4]=clamp(sk[ui*4]+amt,0,255);
+        sk[ui*4+1]=clamp(sk[ui*4+1]+amt,0,255);
+        sk[ui*4+2]=clamp(sk[ui*4+2]+amt,0,255);
+      }
     }
     // Edge lines: Sobel on the original tones. Edge pixels are darkened in
     // their own colour; on paper, an edge beside blue ink takes the ink
@@ -1211,7 +1413,8 @@ function render(){
             -(lumArr[ei-skw-1]+2*lumArr[ei-skw]+lumArr[ei-skw+1]);
       var mag=Math.sqrt(gx*gx+gy*gy);
       if(mag<edgeThr) continue;
-      var strength=clamp((mag-edgeThr)*2.0,0,0.8)*(0.45+0.55*contrastK);
+      var strength=clamp((mag-edgeThr)*2.0,0,0.8)*(0.45+0.55*contrastK)
+        *(paperInk?1:(0.72+0.75*maskAt(ex,ey)));   // crisper lines on the subject
       if(paperInk){
         var nb=[ei-1,ei+1,ei-skw,ei+skw], inkNb=-1, bestBlue=20;
         for(var ni=0;ni<4;ni++){
@@ -1268,7 +1471,7 @@ function render(){
     darkBg=lumOf(edgeMed)<0.35;
     // Lift a black photo background to a deep warm tone so the poster
     // never reads as a black void and bright details stand out.
-    bgColor=darkBg?mix(edgeMed,[38,26,32],0.55):mix(edgeMed,[255,255,255],0.74);
+    bgColor=darkBg?mix(edgeMed,[14,16,28],0.62):mix(edgeMed,[255,255,255],0.74);
     captionColor=darkBg?"#f5e9e2":style.caption;
     frameColor=darkBg?"rgba(245,233,226,0.35)":style.frame;
   }else{
@@ -1307,11 +1510,16 @@ function render(){
     var n=cells.length;
     if(!n) return {overall:[200,120,140],feat:[200,120,140],blueFrac:0,inkFrac:0};
     cells.sort(function(a,b){return biasBright?b[0]-a[0]:a[0]-b[0];});
-    var take=Math.max(1,Math.round(n*0.10)), r=0,g=0,b=0;
+    // Paper ink keeps the strong feature bias (thin lines must survive);
+    // photos use a gentler blend so the face keeps its real light and
+    // shadow modelling instead of every slice jumping to its brightest
+    // pixel and washing the face flat.
+    var takeFrac=paperInk?0.10:0.25, featW=paperInk?0.85:0.45;
+    var take=Math.max(1,Math.round(n*takeFrac)), r=0,g=0,b=0;
     for(var k2=0;k2<take;k2++){ r+=cells[k2][1]; g+=cells[k2][2]; b+=cells[k2][3]; }
     return {
       overall:[R/n,G/n,B/n],
-      feat:[0.85*(r/take)+0.15*(R/n), 0.85*(g/take)+0.15*(G/n), 0.85*(b/take)+0.15*(B/n)],
+      feat:[featW*(r/take)+(1-featW)*(R/n), featW*(g/take)+(1-featW)*(G/n), featW*(b/take)+(1-featW)*(B/n)],
       blueFrac:blueCells/n, inkFrac:inkCells/n
     };
   }
@@ -1324,11 +1532,15 @@ function render(){
   ctx.save();
   ctx.beginPath(); ctx.rect(ART.x,ART.y,ART.w,ART.h); ctx.clip();
   ctx.fillStyle=rgba(bgColor,1); ctx.fillRect(ART.x,ART.y,ART.w,ART.h);
-  ctx.globalAlpha=paperInk?0.20:0.38;
+  // The highlighted sketch stays clearly present beneath the letters
+  // in photo-colour style, so the face highlights exactly like the
+  // photo while the words texture it; other styles keep it faint so
+  // their ink colour dominates.
+  ctx.globalAlpha=paperInk?0.20:(photoStyle?0.72:0.18);
   ctx.drawImage(sketchCanvas,ART.x,ART.y,ART.w,ART.h);
   ctx.globalAlpha=1;
   var poolInfo=wordPool(), pool=poolInfo.pool, pi=0;
-  var baseFont=lerp(19,6.5,state.detail/100);
+  var baseFont=lerp(19,6.0,state.detail/100);
   mosaicFontPx=baseFont;
   var rows=Math.max(20,Math.round(ART.h/(baseFont*1.22)));
   var lineH=ART.h/rows;   // rows fill the picture exactly, no leftover strip
@@ -1343,6 +1555,10 @@ function render(){
     while(x<ART.w-6){
       var word=pool[pi%pool.length];
       var wdt=ctx.measureText(word).width;
+      if(wdt>ART.w-6){   // one very long custom word: trim it to fit the row
+        while(word.length>1 && ctx.measureText(word).width>ART.w-6) word=word.slice(0,-1);
+        wdt=ctx.measureText(word).width;
+      }
       var gap=baseFont*0.22;
       if(x+wdt>ART.w){
         // Last partial cell of the row: fill it with its exact colour so
@@ -1350,7 +1566,7 @@ function render(){
         var tail=sampleSlice(x,rowY,ART.w-x,lineH);
         var tailTint=paperInk?bgColor:tail.overall;
         if(!paperInk){
-          ctx.fillStyle=rgba(tailTint,photoStyle?0.80:0.85);
+          ctx.fillStyle=rgba(tailTint,photoStyle?0.42:0.85);
           ctx.fillRect(ART.x+x,ART.y+rowTop,ART.w-x,lineH+0.5);
         }
         mosaicSlices.push({x:x,y:rowTop,w:ART.w-x,h:lineH,word:"",tint:tailTint,col:tailTint,alpha:0});
@@ -1388,16 +1604,19 @@ function render(){
           alpha=1;
         }
       }else if(photoStyle){
-        // Cell filled with its exact sketch colour; letters in exactly
-        // that slice's feature colour. Only when the two are nearly the
-        // same shade is the letter shaded a touch, so the word can be
-        // read on its own cell when zoomed in.
-        tint=s.overall; tintAlpha=0.80;
+        // Letters in that slice's colour over a light wash of the slice
+        // colour — light enough that the highlighted sketch beneath
+        // keeps the face sharp (no wide averaged stripes across it),
+        // stronger outside the subject where the words carry the scene.
+        // Only when letter and slice are nearly the same shade is the
+        // letter shaded a touch, so it can be read when zoomed in.
+        var mSlice=maskAt((x+wdt/2)/ART.w*skw,rowY/ART.h*skh);
+        tint=s.overall; tintAlpha=0.50-0.22*mSlice;
         col=feat;
-        if(Math.abs(lumOf(feat)-lumOf(s.overall))<0.07){
+        if(Math.abs(lumOf(feat)-lumOf(s.overall))<0.10){
           col=lumOf(s.overall)>0.45
-            ? [feat[0]*0.72,feat[1]*0.72,feat[2]*0.72]
-            : mix(feat,[255,255,255],0.38);
+            ? [feat[0]*0.68,feat[1]*0.68,feat[2]*0.68]
+            : mix(feat,[255,255,255],0.32);
         }
         alpha=1;
       }else{
@@ -1477,6 +1696,7 @@ function analyzeSource(img){
     var sw=img.naturalWidth||img.width, sh=img.naturalHeight||img.height;
     if(!sw||!sh) return;
     var aw=360, ah=Math.max(1,Math.round(360*sh/sw));
+    if(ah>1440){ ah=1440; aw=Math.max(1,Math.round(1440*sw/sh)); }
     var c=document.createElement("canvas"); c.width=aw; c.height=ah;
     var x=c.getContext("2d"); x.drawImage(img,0,0,aw,ah);
     var data=x.getImageData(0,0,aw,ah).data;
@@ -1541,7 +1761,29 @@ function loadPhotoFile(file){
     if(objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl=url;
     state.source=img; state.isDemo=false; state.sourceName=file.name||"";
+    state.faceBox=null;
     analyzeSource(img);
+    // Generic face detection where the browser offers it (on-device,
+    // nothing uploaded); the saliency detector covers the rest.
+    if(!state.paperMode && typeof FaceDetector!=="undefined"){
+      try{
+        new FaceDetector({fastMode:true,maxDetectedFaces:4}).detect(img).then(function(faces){
+          if(state.source!==img || !faces || !faces.length) return;
+          var best=null;
+          faces.forEach(function(f){
+            var bb=f.boundingBox;
+            if(bb && (!best || bb.width*bb.height>best.width*best.height)) best=bb;
+          });
+          if(!best) return;
+          state.faceBox={
+            x:best.x/img.naturalWidth, y:best.y/img.naturalHeight,
+            w:best.width/img.naturalWidth, h:best.height/img.naturalHeight
+          };
+          if(transformRaf||transformTimer){ render(); playTransform(); }
+          else render();
+        }).catch(function(){});
+      }catch(e){}
+    }
     if(state.paperMode){
       // The drawing is auto-cropped and centred; framing starts neutral.
       state.photoZoom=100; state.photoX=50; state.photoY=50;
@@ -1567,7 +1809,7 @@ function removePhoto(){
   endTransform();
   if(objectUrl){URL.revokeObjectURL(objectUrl); objectUrl=null;}
   state.source=makeDemoSource(); state.isDemo=true; state.sourceName="";
-  state.paperMode=false; state.autoCrop=null;
+  state.paperMode=false; state.autoCrop=null; state.faceBox=null;
   $("photobar").classList.remove("show");
   $("photoActions").classList.add("hidden");
   $("dropzone").classList.remove("hidden");
@@ -2001,6 +2243,7 @@ function drawTransform(ctx,w,h,elapsed,orig,sketch,mosaic){
 }
 var transformRaf=null, transformTimer=null;
 function endTransform(){
+  if(!previewTimer && typeof stopMusic==="function") stopMusic();
   if(transformRaf){ cancelAnimationFrame(transformRaf); transformRaf=null; }
   if(transformTimer){ clearTimeout(transformTimer); transformTimer=null; }
   $("transform").classList.add("hidden");
@@ -2029,7 +2272,7 @@ function playTransform(){
   $("skipTransform").classList.remove("hidden");
   $("overlayText").style.opacity="0";
   setStatus(t("transforming"),"");
-  if(musicOn && !previewTimer) playMusicFor(TRANSFORM_MS/1000+0.8);
+  if(musicOn && !previewTimer) playMusicFor(TRANSFORM_MS/1000);
   var delay=(window.innerWidth<960)?480:60;
   var lastPill="";
   transformTimer=setTimeout(function(){
@@ -2060,7 +2303,7 @@ $("skipTransform").addEventListener("click",function(e){
    A slow piano-and-strings piece composed for this app: D - Bm - G - A chords
    with an original melody. It is synthesized with WebAudio, so the video can
    carry the same music as an audio track. */
-var musicOn=true, audioCtx=null, musicMaster=null, previewTimer=null, previewUntil=0;
+var musicOn=true, audioCtx=null, musicMaster=null, previewTimer=null, previewUntil=0, musicBuses=[];
 function ensureAudio(){
   if(!audioCtx){
     var AC=window.AudioContext||window.webkitAudioContext;
@@ -2111,7 +2354,30 @@ var MELODY=[ // [beat, freq, beats] original line, 16 beats = one loop
   [8,392.00,1],[9,493.88,1],[10,587.33,1.5],[11.5,493.88,0.5],
   [12,440.00,1],[13,369.99,1],[14,329.63,1],[15,293.66,1]
 ];
-function scheduleMusic(ctx,dest,startAt,seconds){
+function stopMusic(){
+  if(!audioCtx) return;
+  var now=audioCtx.currentTime;
+  musicBuses.forEach(function(bus){
+    try{
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(Math.max(bus.gain.value,0.0001),now);
+      bus.gain.exponentialRampToValueAtTime(0.0001,now+0.3);
+    }catch(e){}
+  });
+  musicBuses=[];
+}
+function scheduleMusic(ctx,dest,startAt,seconds,finite){
+  // Every play goes through its own gain bus so Skip / music-off /
+  // a new play can actually stop it, and finite plays (creation
+  // video) fade out instead of being cut mid-chord.
+  var bus=ctx.createGain(); bus.gain.value=1; bus.connect(dest);
+  if(dest===musicMaster) musicBuses.push(bus);
+  if(finite){
+    var fadeStart=startAt+Math.max(0,seconds-1.4);
+    bus.gain.setValueAtTime(1,fadeStart);
+    bus.gain.exponentialRampToValueAtTime(0.0001,startAt+seconds);
+  }
+  dest=bus;
   var beat=0.833; // ~72 bpm
   var loops=Math.ceil(seconds/(16*beat))+1;
   for(var L=0;L<loops;L++){
@@ -2136,13 +2402,15 @@ function playMusicFor(seconds,extraDest){
   if(!musicOn) return null;
   var ctx=ensureAudio();
   if(!ctx) return null;
-  scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,seconds);
-  if(extraDest) scheduleMusic(ctx,extraDest,ctx.currentTime+0.06,seconds);
+  stopMusic();   // never two copies of the piece at once
+  scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,seconds,true);
+  if(extraDest) scheduleMusic(ctx,extraDest,ctx.currentTime+0.06,seconds,true);
   return ctx;
 }
 function stopPreview(){
   if(previewTimer){ clearInterval(previewTimer); previewTimer=null; }
   previewUntil=0;
+  stopMusic();
 }
 function startPreview(){
   var ctx=ensureAudio();
@@ -2208,8 +2476,8 @@ $("downloadVideo").addEventListener("click",function(){
       var audioDest=actx.createMediaStreamDestination();
       var musicGain=actx.createGain(); musicGain.gain.value=0.9;
       musicGain.connect(audioDest);
-      scheduleMusic(actx,musicGain,actx.currentTime+0.06,(dur+hold)/1000+0.6);
-      if(!previewTimer) scheduleMusic(actx,musicMaster,actx.currentTime+0.06,(dur+hold)/1000+0.6);
+      scheduleMusic(actx,musicGain,actx.currentTime+0.06,(dur+hold)/1000,true);
+      if(!previewTimer) scheduleMusic(actx,musicMaster,actx.currentTime+0.06,(dur+hold)/1000,true);
       audioDest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
     }
   }
@@ -2227,6 +2495,7 @@ $("downloadVideo").addEventListener("click",function(){
   };
   btn.disabled=true;
   setStatus(t("recording"),"");
+  drawTransform(vx,vw,vh,0,origPoster,sketchPoster,mosaicPoster);  // no blank first frame
   rec.start(200);
   var t0=performance.now();
   function frame(now){
