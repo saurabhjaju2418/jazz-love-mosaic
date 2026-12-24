@@ -17,6 +17,7 @@ Your photo never leaves your device. Everything is processed locally in your bro
 - Photo → text mosaic portrait engine
 - "I love you" in many languages, custom message support
 - Zoom reveal + downloadable PNG output
+- Liquid glass screen UI: vivid classical-painting-style CSS background through near-transparent glass panels, reusable glass tokens/components, specular edge highlights, with solid fallback when backdrop-filter or transparency is unavailable
 - Mother-tongue language picker (English default), Dark / System / Day themes
 - Mobile-first, zero dependencies, free hosting
 
