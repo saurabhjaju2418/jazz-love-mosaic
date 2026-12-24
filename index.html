@@ -91,6 +91,18 @@
   .viewport.dragging{cursor:grabbing}
   .viewport.dragover{outline:3px dashed var(--primary);outline-offset:-10px}
   #art{width:100%;height:100%;display:block;transform-origin:center center;will-change:transform}
+  #transform{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+  .skipbtn{
+    position:absolute;top:12px;inset-inline-end:12px;z-index:6;min-height:44px;
+    background:rgba(24,10,14,.72);color:#fff;border:0;border-radius:999px;
+    padding:10px 18px;font-weight:800;font-size:.88rem;backdrop-filter:blur(4px);
+  }
+  .creating{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;
+    width:max-content;max-width:92%;text-align:center;
+    background:rgba(24,10,14,.72);color:#fff;font-weight:700;font-size:.88rem;
+    padding:9px 16px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px);
+  }
   .badge{
     position:absolute;top:12px;inset-inline-start:12px;z-index:3;
     background:var(--ink);color:var(--bg);font-size:.78rem;font-weight:700;
@@ -103,9 +115,15 @@
   .zoombar input[type="range"]{flex:1;min-width:130px}
   .zoomval{font-variant-numeric:tabular-nums;font-weight:800;min-width:52px;text-align:end}
   .hint{font-size:.86rem;color:var(--muted);margin:6px 4px 0}
-  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .actions.sticky{
-    position:sticky;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;
+  /* Download buttons always sit below the poster, never over it */
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;position:static}
+  .overlaytext{
+    position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:3;
+    width:max-content;max-width:88%;text-align:center;pointer-events:none;z-index:4;
+    font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;
+    font-size:clamp(19px,4.6vw,32px);line-height:1.25;color:#fff;
+    background:rgba(24,10,14,.48);padding:10px 24px;border-radius:999px;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(3px);
   }
   .taphint{
     position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;
@@ -164,11 +182,23 @@
   .mode-seg{width:100%}
   .mode-seg button{flex:1;justify-content:center;min-width:0}
   @media (max-width:560px){
-    .wrap{padding:14px 14px 36px}
-    .step{font-size:.8rem;gap:6px}
-    .step .dot{width:25px;height:25px}
-    .step .bar{width:12px}
-    .segmented button{padding:8px 11px}
+    .wrap{padding:12px 14px 36px}
+    .toprow{gap:8px;margin-bottom:14px}
+    .steps{width:100%}
+    .step{font-size:.78rem;gap:5px}
+    .step .dot{width:24px;height:24px}
+    .step .bar{width:10px}
+    .prefs{width:100%;flex-wrap:nowrap;gap:8px}
+    .pref{flex:1 1 0;min-width:0}
+    .pref:last-child{flex:1.35 1 0}
+    .pref label{font-size:.66rem;margin-bottom:3px}
+    .pref select{width:100%;min-width:0;min-height:42px;padding:7px 24px 7px 10px}
+    .segmented{padding:3px}
+    .segmented button{flex:1 1 0;min-width:0;justify-content:center;padding:7px 2px;min-height:42px;font-size:.8rem;gap:3px;white-space:nowrap}
+    .segmented svg{width:14px;height:14px}
+    h1{font-size:1.95rem;margin-bottom:8px}
+    .lede{font-size:.97rem}
+    .layout{gap:18px}
     .panel{padding:6px 16px 18px}
   }
   .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
@@ -248,7 +278,7 @@
   <main class="layout">
     <div class="intro">
       <h1 data-i18n-html="headline">Your photo, written in <em>love.</em></h1>
-      <p class="lede" data-i18n-html="lede">Add a photo and watch it reappear in thousands of tiny <strong>“I love you”</strong> words, in many languages. Zoom in to read the words — zoom out to see the face.</p>
+      <p class="lede" data-i18n-html="lede">Add a photo and watch it being made: first an exact colour sketch of it forms, then the sketch is cut into tiny slices and each slice is filled with <strong>“I love you”</strong> letters in exactly that slice’s colour — slowly, slice by slice, until the exact sketch is made of letters.</p>
     </div>
 
     <div class="stagecol">
@@ -259,7 +289,11 @@
             <span data-i18n="demoBadge">Demo heart — add your photo</span>
           </span>
           <button type="button" class="taphint" id="tapHint" data-i18n="tapHint">Tap to add your photo</button>
-          <canvas id="art" width="1080" height="1350" role="img" aria-label="Typographic mosaic artwork made of tiny love words"></canvas>
+          <canvas id="art" width="1440" height="1800" role="img" aria-label="Typographic mosaic artwork made of tiny love words"></canvas>
+          <canvas id="transform" class="hidden" width="1440" height="1800" aria-hidden="true"></canvas>
+          <div class="creating hidden" id="creatingPill" data-i18n="creating">Creating your mosaic…</div>
+          <button type="button" class="skipbtn hidden" id="skipTransform" data-i18n="skip">Skip</button>
+          <div class="overlaytext" id="overlayText"></div>
         </div>
         <div class="zoombar">
           <span class="zlabel">
@@ -270,7 +304,7 @@
           <span class="zoomval" id="zoomVal">100%</span>
           <button type="button" class="linkbtn" id="playZoom">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
-            <span data-i18n="playZoom">Play zoom-out</span>
+            <span data-i18n="playZoom">Watch it being made</span>
           </button>
           <button type="button" class="linkbtn hidden" id="resetView">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -287,7 +321,7 @@
         </button>
         <button type="button" class="btn" id="downloadVideo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-          <span data-i18n="downloadVideo">Zoom video</span>
+          <span data-i18n="downloadVideo">Creation video</span>
         </button>
       </div>
       <p class="status" id="status" aria-live="polite"></p>
@@ -344,6 +378,11 @@
               <div class="range-row"><span data-i18n="top">Top</span><span data-i18n="bottom">Bottom</span></div>
               <p class="fhint" data-i18n="framingHint">Keep the face near the centre so it stays clear in the words.</p>
             </div>
+            <div class="field">
+              <label for="photoX" data-i18n="photoX">Move photo left / right</label>
+              <input type="range" id="photoX" min="0" max="100" step="1" value="50" />
+              <div class="range-row"><span data-i18n="left">Left</span><span data-i18n="right">Right</span></div>
+            </div>
           </div>
         </section>
 
@@ -380,6 +419,11 @@
             <label for="dedication" data-i18n="dedication">Dedication under the picture (optional)</label>
             <input type="text" id="dedication" maxlength="48" data-i18n-ph="dedicationPh" placeholder="e.g. For someone special" autocomplete="off" />
           </div>
+          <div class="field">
+            <label for="overlayInput" data-i18n="overlayLabel">Text on the picture</label>
+            <input type="text" id="overlayInput" maxlength="60" value="untill I become you" autocomplete="off" />
+            <p class="fhint" data-i18n="overlayHint">This line appears on the picture at the end of the creation video, and in the downloaded picture and video. Clear it to hide.</p>
+          </div>
         </section>
 
         <!-- 3 Style -->
@@ -413,13 +457,13 @@
           </div>
           <div class="field">
             <label for="detail" data-i18n="detail">Word size &amp; detail</label>
-            <input type="range" id="detail" min="0" max="100" step="1" value="55" />
+            <input type="range" id="detail" min="0" max="100" step="1" value="80" />
             <div class="range-row"><span data-i18n="bigWords">Bigger words</span><b id="detailVal"></b><span data-i18n="fineDetail">Finer detail</span></div>
             <p class="fhint" data-i18n="detailHint">Finer detail makes the face clearer from far away. Bigger words are easier to read up close.</p>
           </div>
           <div class="field">
             <label for="contrast" data-i18n="contrast">Contrast</label>
-            <input type="range" id="contrast" min="0" max="100" step="1" value="55" />
+            <input type="range" id="contrast" min="0" max="100" step="1" value="60" />
             <div class="range-row"><span data-i18n="soft">Soft</span><span data-i18n="strong">Strong</span></div>
           </div>
           <div class="switchrow">
@@ -428,6 +472,15 @@
               <div class="shint" data-i18n="signatureHint">Small “Jazz Love Mosaic” line under the picture.</div>
             </div>
             <button type="button" class="switch" id="signatureSwitch" role="switch" aria-checked="true" aria-label="Signature">
+              <span class="track"></span><span class="thumb"></span>
+            </button>
+          </div>
+          <div class="switchrow">
+            <div>
+              <div class="slabel" data-i18n="music">Romantic music</div>
+              <div class="shint" data-i18n="musicHint">Original romantic instrumental. Plays while your mosaic is being made and is included in the video. Tap to preview.</div>
+            </div>
+            <button type="button" class="switch" id="musicSwitch" role="switch" aria-checked="true" aria-label="Romantic music">
               <span class="track"></span><span class="thumb"></span>
             </button>
           </div>
@@ -502,7 +555,7 @@ headline:'Your photo, written in <em>love.</em>',
 lede:'Add a photo and watch it reappear in thousands of tiny <strong>“I love you”</strong> words, in many languages. Zoom in to read the words — zoom out to see the face.',
 demoBadge:"Demo heart — add your photo",zoom:"Zoom",playZoom:"Play zoom-out",resetView:"Reset view",
 dragHint:"Tip: zoom in, then drag the picture to look around and read the words.",
-downloadPng:"Download picture (PNG)",downloadVideo:"Zoom video",
+downloadPng:"Download picture (PNG)",downloadVideo:"Creation video",
 photoTitle:"1 · Your photo",photoSub:"A clear face photo works best. You can also drop the photo onto the picture.",
 photoReady:"Photo ready — mosaic updated.",replacePhoto:"Use a different photo",removePhoto:"Remove photo",
 addPhoto:"Tap to add your photo",addPhotoSub:"JPG or PNG from your phone or computer",
@@ -526,9 +579,9 @@ errType:"That file is not a photo. Please choose a JPG or PNG image.",
 errDecode:"This photo could not be opened here. Try a JPG or PNG, or take a screenshot of the photo and add that.",
 ready:"Your mosaic is ready. Zoom in to read the words, or download it below.",
 downloaded:"Picture downloaded. Send it to someone you love.",
-videoReady:"Zoom video downloaded.",
-recording:"Recording your zoom video… keep this page open.",
-videoUnsupported:"Zoom video is not supported in this browser. The PNG picture download still works.",
+videoReady:"Creation video downloaded.",
+recording:"Recording your creation video… keep this page open.",
+videoUnsupported:"Creation video is not supported in this browser. The PNG picture download still works.",
 removed:"Photo removed. The demo heart is back — add a photo any time."},
 hi:{step1:"फोटो डालें",step2:"शब्द चुनें",step3:"डाउनलोड",language:"भाषा",theme:"थीम",dark:"डार्क",system:"सिस्टम",day:"दिन",
 headline:'आपकी फोटो, <em>प्यार</em> के शब्दों में।',
@@ -771,14 +824,52 @@ I18N.ur.tapHint="اپنی تصویر ڈالنے کے لیے ٹیپ کریں";
 I18N.ar.tapHint="اضغط لإضافة صورتك";
 I18N.es.tapHint="Toca para añadir tu foto";
 I18N.fr.tapHint="Touchez pour ajouter votre photo";
+I18N.en.photoX="Move photo left / right"; I18N.en.left="Left"; I18N.en.right="Right";
+I18N.hi.photoX="फोटो बाएँ / दाएँ करें"; I18N.hi.left="बाएँ"; I18N.hi.right="दाएँ";
+I18N.mr.photoX="फोटो डावीकडे / उजवीकडे करा"; I18N.mr.left="डावीकडे"; I18N.mr.right="उजवीकडे";
+I18N.bn.photoX="ছবি বাঁয়ে / ডাইনে করুন"; I18N.bn.left="বাঁয়ে"; I18N.bn.right="ডাইনে";
+I18N.ur.photoX="تصویر بائیں / دائیں کریں"; I18N.ur.left="بائیں"; I18N.ur.right="دائیں";
+I18N.ar.photoX="حرّك الصورة يسارًا / يمينًا"; I18N.ar.left="يسار"; I18N.ar.right="يمين";
+I18N.es.photoX="Mover la foto a izquierda / derecha"; I18N.es.left="Izquierda"; I18N.es.right="Derecha";
+I18N.fr.photoX="Déplacer la photo à gauche / droite"; I18N.fr.left="Gauche"; I18N.fr.right="Droite";
+I18N.en.overlayLabel="Text on the picture"; I18N.en.overlayHint="This line appears on the picture at the end of the creation video, and in the downloaded picture and video. Clear it to hide.";
+I18N.hi.overlayLabel="तस्वीर पर लिखा जाने वाला टेक्स्ट"; I18N.hi.overlayHint="यह लाइन ज़ूम-आउट के अंत में तस्वीर पर आएगी, और डाउनलोड की गई तस्वीर व वीडियो में भी रहेगी। छिपाने के लिए खाली कर दें।";
+I18N.mr.overlayLabel="चित्रावर लिहायचा मजकूर"; I18N.mr.overlayHint="ही ओळ झूम-आउटच्या शेवटी चित्रावर येईल, आणि डाउनलोड केलेल्या चित्रात व व्हिडिओतही राहील. लपवण्यासाठी रिकामे करा.";
+I18N.bn.overlayLabel="ছবির উপর লেখা"; I18N.bn.overlayHint="এই লাইনটি জুম-আউটের শেষে ছবির উপর আসবে, আর ডাউনলোড করা ছবি ও ভিডিওতেও থাকবে। লুকাতে খালি করুন।";
+I18N.ur.overlayLabel="تصویر پر لکھا جانے والا متن"; I18N.ur.overlayHint="یہ سطر زوم آؤٹ کے آخر میں تصویر پر آئے گی، اور ڈاؤن لوڈ کی گئی تصویر و ویڈیو میں بھی رہے گی۔ چھپانے کے لیے خالی کر دیں۔";
+I18N.ar.overlayLabel="النص على الصورة"; I18N.ar.overlayHint="يظهر هذا السطر على الصورة في نهاية التصغير، وفي الصورة والفيديو بعد التنزيل. امسحه لإخفائه.";
+I18N.es.overlayLabel="Texto sobre la imagen"; I18N.es.overlayHint="Esta línea aparece sobre la imagen al final del alejamiento, y en la imagen y el vídeo descargados. Bórrala para ocultarla.";
+I18N.fr.overlayLabel="Texte sur l'image"; I18N.fr.overlayHint="Cette ligne apparaît sur l'image à la fin du dézoom, et dans l'image et la vidéo téléchargées. Effacez-la pour la masquer.";
+I18N.en.creating="Creating your mosaic…"; I18N.en.skip="Skip"; I18N.en.transforming="Watch your photo turn into love words…";
+I18N.en.phasePhoto="Your photo"; I18N.en.phaseSketch="Drawing the exact colour sketch…"; I18N.en.phaseSlicing="Cutting the sketch into tiny slices…";
+I18N.en.phaseWriting="Filling the sketch with letters in each slice's exact colour… {p}%";
+I18N.en.phaseDone="Your photo, written in love.";
+I18N.hi.phasePhoto="आपकी फोटो"; I18N.hi.phaseSketch="एकदम सही रंगों वाली स्केच बन रही है…"; I18N.hi.phaseSlicing="स्केच के छोटे-छोटे स्लाइस काटे जा रहे हैं…";
+I18N.hi.phaseWriting="हर स्लाइस के रंग में “I love you” लिखा जा रहा है… {p}%";
+I18N.hi.phaseDone="आपकी फोटो, प्यार के शब्दों में।";
+I18N.mr.phasePhoto="तुमचा फोटो"; I18N.mr.phaseSketch="अगदी अचूक रंगांचे स्केच बनत आहे…"; I18N.mr.phaseSlicing="स्केचचे छोटे-छोटे स्लाइस कापले जात आहेत…";
+I18N.mr.phaseWriting="प्रत्येक स्लाइसच्या रंगात “I love you” लिहिले जात आहे… {p}%";
+I18N.mr.phaseDone="तुमचा फोटो, प्रेमाच्या शब्दांत.";
+I18N.en.playZoom="Watch it being made"; I18N.hi.playZoom="बनते हुए देखें"; I18N.mr.playZoom="बनताना पहा";
+I18N.en.lede='Add a photo and watch it being made: first an exact colour sketch of it forms, then the sketch is cut into tiny slices and each slice is filled with <strong>“I love you”</strong> letters in exactly that slice’s colour — slowly, slice by slice, until the exact sketch is made of letters.';
+I18N.hi.lede='फोटो डालिए और बनते हुए देखिए: पहले फोटो के छोटे-छोटे स्लाइस कटेंगे, फिर हर स्लाइस के अपने रंग में कई भाषाओं में <strong>“I love you”</strong> लिखा जाएगा — धीरे-धीरे, स्लाइस दर स्लाइस, जब तक पूरी फोटो अक्षरों की स्केच बनकर फिर सामने न आ जाए।';
+I18N.en.music="Romantic music"; I18N.en.musicHint="Original romantic instrumental. Plays while your mosaic is being made and is included in the video. Tap to preview.";
+I18N.hi.music="रोमांटिक संगीत"; I18N.hi.musicHint="मूल रोमांटिक वाद्य संगीत। ज़ूम-आउट के साथ बजेगा और वीडियो में भी शामिल रहेगा। सुनने के लिए टैप करें।";
+I18N.mr.music="रोमँटिक संगीत"; I18N.mr.musicHint="मूळ रोमँटिक वाद्य संगीत. झूम-आउटसोबत वाजेल आणि व्हिडिओतही असेल. ऐकण्यासाठी टॅप करा.";
+I18N.bn.music="রোমান্টিক সঙ্গীত"; I18N.bn.musicHint="মৌলিক রোমান্টিক যন্ত্রসঙ্গীত। জুম-আউটের সঙ্গে বাজবে এবং ভিডিওতেও থাকবে। শুনতে ট্যাপ করুন।";
+I18N.ur.music="رومانوی موسیقی"; I18N.ur.musicHint="اصل رومانوی سازینہ موسیقی۔ زوم آؤٹ کے ساتھ بجے گی اور ویڈیو میں بھی شامل رہے گی۔ سننے کے لیے ٹیپ کریں۔";
+I18N.ar.music="موسيقى رومانسية"; I18N.ar.musicHint="موسيقى آلية رومانسية أصلية. تُعزف مع التصغير وتُضمَّن في الفيديو. اضغط للاستماع.";
+I18N.es.music="Música romántica"; I18N.es.musicHint="Instrumental romántico original. Suena con el alejamiento y se incluye en el vídeo. Toca para escucharla.";
+I18N.fr.music="Musique romantique"; I18N.fr.musicHint="Instrumental romantique original. Joue avec le dézoom et est inclus dans la vidéo. Touchez pour écouter.";
 
 /* ---------- State ---------- */
-var W = 1080, H = 1350, MARGIN = 42, BOTTOM = 128;
+var W = 1440, H = 1800, MARGIN = 56, BOTTOM = 170;
 var ART = {x:MARGIN, y:MARGIN, w:W-2*MARGIN, h:H-MARGIN-BOTTOM};
 var state = {
   lang:"en", mode:"langs", collection:"all", style:"photo",
-  detail:55, contrast:55, photoZoom:100, photoY:32,
+  detail:80, contrast:60, photoZoom:100, photoY:32, photoX:50,
   signature:true, isDemo:true, source:null, sourceName:"",
+  paperMode:false, autoCrop:null,
   viewZoom:1, panX:0, panY:0
 };
 var STYLES = {
@@ -797,11 +888,10 @@ function rgba(c,a){return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";}
 /* ---------- Demo heart source (drawn locally, no photo needed) ---------- */
 function makeDemoSource(){
   var c=document.createElement("canvas"); c.width=ART.w; c.height=ART.h;
-  var x=c.getContext("2d");
-  x.fillStyle="#f9e2e8"; x.fillRect(0,0,c.width,c.height);
-  // soft background circles for tonal variety
-  var circles=[[150,220,190,"#f3cdd8"],[880,180,230,"#f6d7de"],[820,980,260,"#f3cdd8"],[170,1020,210,"#f6d7de"],[500,600,430,"#fbeef1"]];
-  circles.forEach(function(o){x.fillStyle=o[3];x.beginPath();x.arc(o[0],o[1],o[2],0,Math.PI*2);x.fill();});
+  var x=c.getContext("2d"), Wd=c.width, Hd=c.height;
+  x.fillStyle="#fdf0f3"; x.fillRect(0,0,Wd,Hd);
+  var circles=[[.12,.14,.20,"#f9dde4"],[.90,.12,.24,"#fbe7ec"],[.86,.86,.27,"#f9dde4"],[.14,.88,.22,"#fbe7ec"],[.50,.47,.46,"#fff5f7"]];
+  circles.forEach(function(o){x.fillStyle=o[3];x.beginPath();x.arc(o[0]*Wd,o[1]*Hd,o[2]*Wd,0,Math.PI*2);x.fill();});
   function heart(cx,cy,s,fill){
     x.fillStyle=fill; x.beginPath();
     x.moveTo(cx,cy+s*0.92);
@@ -811,17 +901,15 @@ function makeDemoSource(){
     x.bezierCurveTo(cx+s*1.05,cy-s*0.95,cx+s*1.25,cy+s*0.25,cx,cy+s*0.92);
     x.closePath(); x.fill();
   }
-  heart(500,600,360,"#a4133c");
-  heart(500,585,330,"#c9184a");
-  heart(468,545,265,"#e5386b");
-  // highlight
+  heart(Wd*0.50,Hd*0.47,Wd*0.36,"#7d0c2c");
+  heart(Wd*0.50,Hd*0.46,Wd*0.335,"#b81442");
+  heart(Wd*0.47,Hd*0.44,Wd*0.27,"#dd2c5f");
   x.save(); x.globalAlpha=0.55; x.fillStyle="#ffb3c6";
-  x.beginPath(); x.ellipse(385,415,95,58,-0.6,0,Math.PI*2); x.fill(); x.restore();
+  x.beginPath(); x.ellipse(Wd*0.385,Hd*0.335,Wd*0.085,Hd*0.038,-0.6,0,Math.PI*2); x.fill(); x.restore();
   x.save(); x.globalAlpha=0.35; x.fillStyle="#ff8fab";
-  x.beginPath(); x.ellipse(640,760,120,70,0.7,0,Math.PI*2); x.fill(); x.restore();
-  // small gold heart accent
-  heart(795,905,88,"#c99a2e");
-  heart(795,898,74,"#e3b94e");
+  x.beginPath(); x.ellipse(Wd*0.64,Hd*0.60,Wd*0.11,Hd*0.045,0.7,0,Math.PI*2); x.fill(); x.restore();
+  heart(Wd*0.815,Hd*0.795,Wd*0.078,"#b8860b");
+  heart(Wd*0.815,Hd*0.79,Wd*0.066,"#e3b94e");
   return c;
 }
 
@@ -841,7 +929,13 @@ function wordPool(){
   }
   var list=PHRASES.filter(function(p){return state.collection==="all"||p.r===state.collection;});
   var texts=list.map(function(p){return p.t;});
-  return {pool:seededShuffle(texts, 20261224), count:texts.length};
+  // One word per tiny cell, in phrase order, so the shape stays exact and
+  // the phrases still read across neighbouring cells when zoomed in.
+  var words=[];
+  seededShuffle(texts, 20261224).forEach(function(ph){
+    ph.split(/\s+/).filter(Boolean).forEach(function(w){ words.push(w); });
+  });
+  return {pool:words, count:texts.length};
 }
 function updateWordsSub(){
   var info=wordPool();
@@ -850,15 +944,27 @@ function updateWordsSub(){
     : t("wordsSubLangs").replace("{n}", info.count);
 }
 
-/* ---------- Colour helpers ---------- */
-function boostColor(r,g,b,sat,darken){
-  var avg=(r+g+b)/3;
-  r=avg+(r-avg)*sat; g=avg+(g-avg)*sat; b=avg+(b-avg)*sat;
-  return [clamp(Math.round(r*darken),0,255),clamp(Math.round(g*darken),0,255),clamp(Math.round(b*darken),0,255)];
-}
-
-/* ---------- Mosaic renderer ---------- */
+/* ---------- Mosaic renderer: exact sketch first, then letters ----------
+   Step 1: the photo becomes an exact colour sketch — posterized colours
+   with edge lines strengthened, shapes and colours preserved. Paper is
+   normalised to white and pen ink to its full true colour, so a thin blue
+   line stays a thin blue line instead of fading into the page.
+   Step 2: that sketch is sliced into thousands of tiny cells (one cell =
+   one "I love you" phrase, in tight lines).
+   Step 3: each cell is filled with that cell's exact sketch colour and
+   the letters are written in exactly that slice's colour (its feature
+   colour, so the word is visible on its own cell). No colour is invented
+   or washed out: zoomed out, the exact sketch; zoomed in, the words.
+   The slice list is kept so the creation video can show the whole
+   process slowly: photo -> exact sketch -> slices -> letters. */
 var sampleCanvas=document.createElement("canvas");
+var sketchCanvas=document.createElement("canvas");
+var gridCanvas=document.createElement("canvas");
+var lastBgColor=[253,246,241];
+var mosaicSlices=[];      // {x,y,w,h,word,tint,col,alpha} in ART coordinates
+var mosaicFontPx=11;
+function lumOf(c){ return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255; }
+function medianOf(vals){ vals.sort(function(a,b){return a-b;}); return vals[Math.floor(vals.length/2)]; }
 function render(){
   var canvas=$("art"), ctx=canvas.getContext("2d");
   var style=STYLES[state.style];
@@ -870,100 +976,311 @@ function render(){
   if(src){
     var sw=src.naturalWidth||src.width, sh=src.naturalHeight||src.height;
     var zoom=state.isDemo?1:state.photoZoom/100;
-    var scale=Math.max(ART.w/sw, ART.h/sh)*zoom;
-    var dw=sw*scale, dh=sh*scale;
-    var dx=(ART.w-dw)/2;
-    var dy=state.isDemo?(ART.h-dh)/2:(ART.h-dh)*(state.photoY/100);
-    sctx.drawImage(src,dx,dy,dw,dh);
+    if(state.autoCrop && !state.isDemo){
+      // Sketch on paper: the subject was auto-cropped to the ink, so it
+      // fills the poster instead of sitting small in a corner of white.
+      var cr=state.autoCrop;
+      var rw=cr.w/zoom, rh=cr.h/zoom;
+      var rx=cr.x+(cr.w-rw)*(state.photoX/100);
+      var ry=cr.y+(cr.h-rh)*(state.photoY/100);
+      sctx.drawImage(src,rx,ry,rw,rh,0,0,ART.w,ART.h);
+    }else{
+      var scale=Math.max(ART.w/sw, ART.h/sh)*zoom;
+      var dw=sw*scale, dh=sh*scale;
+      var dx=state.isDemo?(ART.w-dw)/2:(ART.w-dw)*(state.photoX/100);
+      var dy=state.isDemo?(ART.h-dh)/2:(ART.h-dh)*(state.photoY/100);
+      sctx.drawImage(src,dx,dy,dw,dh);
+    }
   }
-  var pixels;
-  try{ pixels=sctx.getImageData(0,0,ART.w,ART.h).data; }
-  catch(e){ pixels=null; }
-  function sampleAt(px,py){
-    if(!pixels) return [200,120,140];
-    px=clamp(Math.round(px),0,ART.w-1); py=clamp(Math.round(py),0,ART.h-1);
-    var i=(py*ART.w+px)*4;
-    return [pixels[i],pixels[i+1],pixels[i+2]];
+  // 2. Exact colour sketch: posterize + strengthen edges, colours and
+  //    shapes preserved. Built at half poster size (still far finer than
+  //    the letter cells that sample it).
+  var paperInk=state.paperMode && !state.isDemo;
+  var contrastK=state.contrast/100;
+  var skw=Math.round(ART.w/2), skh=Math.round(ART.h/2);
+  sketchCanvas.width=skw; sketchCanvas.height=skh;
+  var skctx=sketchCanvas.getContext("2d");
+  skctx.drawImage(sampleCanvas,0,0,skw,skh);
+  try{
+    var skImg=skctx.getImageData(0,0,skw,skh), sk=skImg.data;
+    var lumArr=new Float32Array(skw*skh);
+    var levels=Math.round(lerp(26,10,contrastK));
+    var step=255/(levels-1);
+    for(var si=0;si<skw*skh;si++){
+      var sr=sk[si*4], sg=sk[si*4+1], sb=sk[si*4+2];
+      var sl=(0.2126*sr+0.7152*sg+0.0722*sb)/255;
+      lumArr[si]=sl;
+      var ssat=(Math.max(sr,sg,sb)-Math.min(sr,sg,sb))/Math.max(1,Math.max(sr,sg,sb));
+      var avg=(sr+sg+sb)/3, out;
+      if(paperInk && sl>0.58 && ssat<0.15){
+        out=[255,255,252];                       // paper -> clean white
+      }else if(paperInk && sb>sr+15){
+        // Pen ink -> its full true colour: saturate, then deepen to ink
+        // strength while keeping the exact hue.
+        out=[avg+(sr-avg)*1.6, avg+(sg-avg)*1.6, avg+(sb-avg)*1.6];
+        var ol=(0.2126*out[0]+0.7152*out[1]+0.0722*out[2])/255;
+        if(ol>0.30){ var kk=0.30/Math.max(ol,0.01); out=[out[0]*kk,out[1]*kk,out[2]*kk]; }
+      }else{
+        out=[avg+(sr-avg)*1.12, avg+(sg-avg)*1.12, avg+(sb-avg)*1.12];
+        out=out.map(function(v){
+          v=clamp(v,0,255);
+          v=255*Math.pow(v/255,0.92);            // gentle shadow lift only
+          return Math.round(v/step)*step;        // posterize
+        });
+      }
+      sk[si*4]=clamp(Math.round(out[0]),0,255);
+      sk[si*4+1]=clamp(Math.round(out[1]),0,255);
+      sk[si*4+2]=clamp(Math.round(out[2]),0,255);
+      sk[si*4+3]=255;
+    }
+    // Edge lines: Sobel on the original tones. Edge pixels are darkened in
+    // their own colour; on paper, an edge beside blue ink takes the ink
+    // colour, so the drawn line keeps its exact shape and colour.
+    var edgeThr=paperInk?0.16:0.20;
+    for(var ey=1;ey<skh-1;ey++) for(var ex=1;ex<skw-1;ex++){
+      var ei=ey*skw+ex;
+      var gx=(lumArr[ei-skw+1]+2*lumArr[ei+1]+lumArr[ei+skw+1])
+            -(lumArr[ei-skw-1]+2*lumArr[ei-1]+lumArr[ei+skw-1]);
+      var gy=(lumArr[ei+skw-1]+2*lumArr[ei+skw]+lumArr[ei+skw+1])
+            -(lumArr[ei-skw-1]+2*lumArr[ei-skw]+lumArr[ei-skw+1]);
+      var mag=Math.sqrt(gx*gx+gy*gy);
+      if(mag<edgeThr) continue;
+      var strength=clamp((mag-edgeThr)*2.0,0,0.8)*(0.45+0.55*contrastK);
+      if(paperInk){
+        var nb=[ei-1,ei+1,ei-skw,ei+skw], inkNb=-1, bestBlue=20;
+        for(var ni=0;ni<4;ni++){
+          var blueExcess=sk[nb[ni]*4+2]-sk[nb[ni]*4];
+          if(blueExcess>bestBlue){ bestBlue=blueExcess; inkNb=nb[ni]; }
+        }
+        if(inkNb>=0 && strength>0.25){
+          sk[ei*4]=sk[inkNb*4]; sk[ei*4+1]=sk[inkNb*4+1]; sk[ei*4+2]=sk[inkNb*4+2];
+          continue;
+        }
+      }
+      var darken=1-strength*0.65;
+      sk[ei*4]*=darken; sk[ei*4+1]*=darken; sk[ei*4+2]*=darken;
+    }
+    skctx.putImageData(skImg,0,0);
+  }catch(e){ /* sketch falls back to the plain sampled photo */ }
+
+  // 3. Downscaled colour grid of the sketch: each tiny cell samples the
+  //    exact sketch colours beneath it
+  var CELL=4, gw=Math.ceil(ART.w/CELL), gh=Math.ceil(ART.h/CELL);
+  gridCanvas.width=gw; gridCanvas.height=gh;
+  var gctx=gridCanvas.getContext("2d");
+  gctx.drawImage(sketchCanvas,0,0,gw,gh);
+  var gdata=null;
+  try{ gdata=gctx.getImageData(0,0,gw,gh).data; }catch(e){ gdata=null; }
+
+  // 3. Background matching: median colour of the photo's edges decides
+  //    whether this is a dark photo (dark poster, bright words) or a light
+  //    photo (light poster, dark words). Percentiles give the tonal range.
+  var lo=0.02, hi=0.98, edgeMed=[253,246,241], paperRef=0.85;
+  if(gdata){
+    var lums=[], er=[], eg=[], eb=[];
+    var bx=Math.max(1,Math.round(gw*0.06)), by=Math.max(1,Math.round(gh*0.06));
+    for(var gy=0;gy<gh;gy++) for(var gx=0;gx<gw;gx++){
+      var gi=(gy*gw+gx)*4;
+      if((gx+gy)%3===0) lums.push((0.2126*gdata[gi]+0.7152*gdata[gi+1]+0.0722*gdata[gi+2])/255);
+      if(gx<bx||gx>=gw-bx||gy<by||gy>=gh-by){ er.push(gdata[gi]); eg.push(gdata[gi+1]); eb.push(gdata[gi+2]); }
+    }
+    lums.sort(function(a,b){return a-b;});
+    lo=lums[Math.floor(lums.length*0.02)];
+    hi=lums[Math.floor(lums.length*0.98)];
+    paperRef=lums[Math.floor(lums.length*0.85)];
+    edgeMed=[medianOf(er),medianOf(eg),medianOf(eb)];
   }
-  // 2. Poster background + faint underlay so the face reads from far away
-  ctx.fillStyle=style.bg; ctx.fillRect(0,0,W,H);
+  var photoStyle=state.style==="photo";
+  var darkBg, bgColor, captionColor, frameColor;
+  if(photoStyle && paperInk){
+    // Sketch/document on paper: pure white poster, ink does all the work.
+    darkBg=false;
+    bgColor=[255,255,252];
+    captionColor="#3a2b30";
+    frameColor="#e3d8d5";
+  }else if(photoStyle){
+    darkBg=lumOf(edgeMed)<0.35;
+    // Lift a black photo background to a deep warm tone so the poster
+    // never reads as a black void and bright details stand out.
+    bgColor=darkBg?mix(edgeMed,[38,26,32],0.55):mix(edgeMed,[255,255,255],0.74);
+    captionColor=darkBg?"#f5e9e2":style.caption;
+    frameColor=darkBg?"rgba(245,233,226,0.35)":style.frame;
+  }else{
+    darkBg=style.darkBg;
+    bgColor=darkBg?[26,19,15]:[253,240,243];
+    if(state.style==="ink") bgColor=[255,255,255];
+    captionColor=style.caption; frameColor=style.frame;
+  }
+  lastBgColor=bgColor;
+  // Demo heart on the dark gold style: invert so the heart, not its pale
+  // background, becomes the bright part.
+  var invertDemo=state.isDemo&&state.style==="gold";
+  var biasBright=darkBg&&!invertDemo;
+
+  // Sample one slice: its true average colour (for the slice tint) and its
+  // feature colour — biased toward the brightest pixels on a dark poster /
+  // darkest on a light poster, so thin bright details (eyes, white text,
+  // highlights) and dark details (hair, eyes) are not averaged away.
+  function sampleSlice(px,py,pw,ph){
+    if(!gdata) return {overall:[200,120,140],feat:[200,120,140],blueFrac:0,inkFrac:0};
+    var x0=clamp(Math.floor(px/CELL),0,gw-1), x1=clamp(Math.ceil((px+pw)/CELL)-1,0,gw-1);
+    var y0=clamp(Math.floor((py-ph/2)/CELL),0,gh-1), y1=clamp(Math.ceil((py+ph/2)/CELL)-1,0,gh-1);
+    var cells=[], R=0,G=0,B=0, blueCells=0, inkCells=0;
+    var inkLum=(paperRef-0.22)*255;
+    for(var yy=y0;yy<=y1;yy++) for(var xx=x0;xx<=x1;xx++){
+      var i=(yy*gw+xx)*4;
+      var cl=0.2126*gdata[i]+0.7152*gdata[i+1]+0.0722*gdata[i+2];
+      cells.push([cl,gdata[i],gdata[i+1],gdata[i+2]]);
+      R+=gdata[i]; G+=gdata[i+1]; B+=gdata[i+2];
+      // Ink detection: a blue-pen cell, or a cell far darker than the paper.
+      // Thin lines survive here even though they vanish in the average.
+      var isBlue=gdata[i+2]>gdata[i]+15 && gdata[i+2]>=gdata[i+1]-5;
+      if(isBlue) blueCells++;
+      if(isBlue || cl<inkLum) inkCells++;
+    }
+    var n=cells.length;
+    if(!n) return {overall:[200,120,140],feat:[200,120,140],blueFrac:0,inkFrac:0};
+    cells.sort(function(a,b){return biasBright?b[0]-a[0]:a[0]-b[0];});
+    var take=Math.max(1,Math.round(n*0.10)), r=0,g=0,b=0;
+    for(var k2=0;k2<take;k2++){ r+=cells[k2][1]; g+=cells[k2][2]; b+=cells[k2][3]; }
+    return {
+      overall:[R/n,G/n,B/n],
+      feat:[0.85*(r/take)+0.15*(R/n), 0.85*(g/take)+0.15*(G/n), 0.85*(b/take)+0.15*(B/n)],
+      blueFrac:blueCells/n, inkFrac:inkCells/n
+    };
+  }
+
+  // 4. Slice the exact sketch into tiny cells and write one phrase per
+  //    cell, in exactly that cell's colour. The sketch itself stays as a
+  //    faint background underlay, so the exact shape is always visible
+  //    beneath the letters.
+  ctx.fillStyle=rgba(bgColor,1); ctx.fillRect(0,0,W,H);
   ctx.save();
   ctx.beginPath(); ctx.rect(ART.x,ART.y,ART.w,ART.h); ctx.clip();
-  ctx.globalAlpha = state.style==="photo" ? 0.16 : (style.darkBg ? 0.05 : 0.10);
-  try{ ctx.filter="blur(5px) saturate(1.2)"; }catch(e){}
-  ctx.drawImage(sampleCanvas,ART.x-8,ART.y-8,ART.w+16,ART.h+16);
-  ctx.filter="none"; ctx.globalAlpha=1;
-  // 3. Words
+  ctx.fillStyle=rgba(bgColor,1); ctx.fillRect(ART.x,ART.y,ART.w,ART.h);
+  ctx.globalAlpha=paperInk?0.20:0.38;
+  ctx.drawImage(sketchCanvas,ART.x,ART.y,ART.w,ART.h);
+  ctx.globalAlpha=1;
   var poolInfo=wordPool(), pool=poolInfo.pool, pi=0;
-  var baseFont=lerp(34,15,state.detail/100);           // detail slider -> word size
-  var lineH=baseFont*1.3;
-  var contrastF=lerp(0.7,1.9,state.contrast/100);
+  var baseFont=lerp(19,6.5,state.detail/100);
+  mosaicFontPx=baseFont;
+  var rows=Math.max(20,Math.round(ART.h/(baseFont*1.22)));
+  var lineH=ART.h/rows;   // rows fill the picture exactly, no leftover strip
   ctx.textBaseline="middle"; ctx.textAlign="left";
   var fontStack='system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif';
-  for(var rowY=lineH*0.55; rowY<ART.h; rowY+=lineH){
-    var x=4;
+  ctx.font="800 "+baseFont.toFixed(1)+"px "+fontStack;
+  try{ ctx.letterSpacing="-0.4px"; }catch(e){}
+  mosaicSlices=[];
+  for(var row=0; row<rows; row++){
+    var rowTop=row*lineH, rowY=rowTop+lineH/2;
+    var x=0;
     while(x<ART.w-6){
-      var word=pool[pi%pool.length]; pi++;
-      var probe=sampleAt(x+46,rowY);
-      var lum=(0.2126*probe[0]+0.7152*probe[1]+0.0722*probe[2])/255;
-      // Demo heart is darker than its background, so on dark styles invert it
-      // or the heart becomes a hole. Real photos keep photographic luminance.
-      var invertDemo=style.darkBg&&state.isDemo;
-      var d=invertDemo?(1-lum):(style.darkBg?lum:1-lum);  // ink strength 0..1
-      var dn=clamp((d-0.5)*contrastF+0.5,0,1);
-      var size=baseFont*(0.8+0.5*dn);
-      var weight=dn>0.72?800:(dn>0.45?700:(dn>0.22?600:500));
-      ctx.font=weight+" "+size.toFixed(1)+"px "+fontStack;
+      var word=pool[pi%pool.length];
       var wdt=ctx.measureText(word).width;
-      if(x+wdt>ART.w-4) break;
-      var c=sampleAt(x+wdt/2,rowY);
-      var clum=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;
-      var cd=invertDemo?(1-clum):(style.darkBg?clum:1-clum);
-      var cdn=clamp((cd-0.5)*contrastF+0.5,0,1);
-      var skip = invertDemo ? clum>0.9 : (style.darkBg ? clum<0.055 : clum>0.955);
-      if(!skip){
-        var col, alpha;
-        if(state.style==="photo"){
-          col=boostColor(c[0],c[1],c[2],1.35,style.darkBg?1:0.8);
-          alpha=0.5+0.5*cdn;
-        }else if(state.style==="rose"){
-          col=mix([244,184,198],[143,18,48],Math.pow(cdn,0.85));
-          alpha=0.55+0.45*cdn;
-        }else if(state.style==="gold"){
-          col=mix([107,83,32],[242,212,146],Math.pow(cdn,0.8));
-          alpha=0.55+0.45*cdn;
-        }else{
-          col=mix([205,205,205],[20,20,20],Math.pow(cdn,0.9));
-          alpha=0.55+0.45*cdn;
+      var gap=baseFont*0.22;
+      if(x+wdt>ART.w){
+        // Last partial cell of the row: fill it with its exact colour so
+        // the picture reaches the edge, cell by cell.
+        var tail=sampleSlice(x,rowY,ART.w-x,lineH);
+        var tailTint=paperInk?bgColor:tail.overall;
+        if(!paperInk){
+          ctx.fillStyle=rgba(tailTint,photoStyle?0.80:0.85);
+          ctx.fillRect(ART.x+x,ART.y+rowTop,ART.w-x,lineH+0.5);
         }
+        mosaicSlices.push({x:x,y:rowTop,w:ART.w-x,h:lineH,word:"",tint:tailTint,col:tailTint,alpha:0});
+        break;
+      }
+      var s=sampleSlice(x,rowY,wdt,lineH);
+      var feat=s.feat;
+      var col, alpha, tint, tintAlpha;
+      if(paperInk){
+        // Sketch on paper: white cells stay empty (only the faint sketch
+        // underlay shows); a cell crossed by a dark or blue line gets a
+        // bold word in exactly that ink colour from the sketch.
+        var inkScore=Math.max(paperRef-lumOf(s.feat), s.blueFrac>0.015?0.36:0, s.inkFrac*1.5);
+        tint=bgColor; tintAlpha=0;
+        if(inkScore<0.20){
+          col=bgColor; alpha=0;
+        }else if(photoStyle){
+          var raw=s.feat;
+          if(s.blueFrac>0.015 || raw[2]>raw[0]+18){
+            // Exact ink hue, brought to full ink strength.
+            var avg2=(raw[0]+raw[1]+raw[2])/3;
+            col=[avg2+(raw[0]-avg2)*1.6, avg2+(raw[1]-avg2)*1.6, avg2+(raw[2]-avg2)*1.6];
+            var cl2=lumOf(col);
+            if(cl2>0.30){ var kk2=0.30/Math.max(cl2,0.01); col=[col[0]*kk2,col[1]*kk2,col[2]*kk2]; }
+            col=[clamp(col[0],0,255),clamp(col[1],0,255),clamp(col[2],0,255)];
+          }else{
+            col=raw;   // exactly the sketch colour (fingers, black ink)
+          }
+          alpha=1;
+        }else{
+          var dn2=clamp(inkScore*1.7,0,1);
+          if(state.style==="rose") col=mix([246,196,208],[133,10,42],Math.pow(dn2,0.8));
+          else if(state.style==="gold") col=mix([92,70,28],[246,220,158],Math.pow(dn2,0.8));
+          else col=mix([214,214,214],[15,15,15],Math.pow(dn2,0.85));
+          alpha=1;
+        }
+      }else if(photoStyle){
+        // Cell filled with its exact sketch colour; letters in exactly
+        // that slice's feature colour. Only when the two are nearly the
+        // same shade is the letter shaded a touch, so the word can be
+        // read on its own cell when zoomed in.
+        tint=s.overall; tintAlpha=0.80;
+        col=feat;
+        if(Math.abs(lumOf(feat)-lumOf(s.overall))<0.07){
+          col=lumOf(s.overall)>0.45
+            ? [feat[0]*0.72,feat[1]*0.72,feat[2]*0.72]
+            : mix(feat,[255,255,255],0.38);
+        }
+        alpha=1;
+      }else{
+        var dn=darkBg?lumOf(feat):1-lumOf(feat);
+        if(invertDemo) dn=1-dn;
+        dn=clamp(dn,0,1);
+        if(state.style==="rose") col=mix([246,196,208],[133,10,42],Math.pow(dn,0.8));
+        else if(state.style==="gold") col=mix([92,70,28],[246,220,158],Math.pow(dn,0.8));
+        else col=mix([214,214,214],[15,15,15],Math.pow(dn,0.85));
+        tint=mix(bgColor,col,0.45); tintAlpha=0.85;
+        alpha=clamp(0.45+dn*1.4,0.45,1);
+      }
+      var sliceW=Math.min(wdt+gap,ART.w-x);
+      if(tintAlpha>0){
+        ctx.fillStyle=rgba(tint,tintAlpha);
+        ctx.fillRect(ART.x+x,ART.y+rowTop,sliceW+0.5,lineH+0.5);
+      }
+      if(alpha>0){
         ctx.fillStyle=rgba(col,alpha.toFixed(3));
         ctx.fillText(word,ART.x+x,ART.y+rowY);
       }
-      x+=wdt+baseFont*0.55;
+      mosaicSlices.push({x:x,y:rowTop,w:sliceW,h:lineH,word:word,tint:tint,col:col,alpha:alpha});
+      if(alpha>0) pi++;
+      x+=wdt+gap;
     }
   }
+  try{ ctx.letterSpacing="0px"; }catch(e){}
   ctx.restore();
-  // 4. Frame + dedication + signature
-  ctx.strokeStyle=style.frame; ctx.lineWidth=2;
+  // 5. Frame + dedication + signature
+  ctx.strokeStyle=frameColor; ctx.lineWidth=2;
   ctx.strokeRect(ART.x,ART.y,ART.w,ART.h);
   var dedication=($("dedication").value||"").trim();
   ctx.textAlign="center"; ctx.textBaseline="middle";
   if(dedication){
-    ctx.fillStyle=style.caption;
-    ctx.font='italic 600 40px "Playfair Display",Georgia,serif';
-    ctx.fillText(dedication,W/2,H-82,W-2*MARGIN);
+    ctx.fillStyle=captionColor;
+    ctx.font='italic 600 52px "Playfair Display",Georgia,serif';
+    ctx.fillText(dedication,W/2,H-108,W-2*MARGIN);
   }
   if(state.signature){
-    ctx.fillStyle=style.caption; ctx.globalAlpha=0.72;
-    ctx.font='700 21px "Public Sans",system-ui,sans-serif';
-    var sig="J A Z Z   L O V E   M O S A I C";
-    ctx.fillText(sig,W/2,dedication?H-36:H-64);
+    ctx.fillStyle=captionColor; ctx.globalAlpha=0.72;
+    ctx.font='700 27px "Public Sans",system-ui,sans-serif';
+    ctx.fillText("J A Z Z   L O V E   M O S A I C",W/2,dedication?H-48:H-84);
     ctx.globalAlpha=1;
   }
   updateWordsSub();
 }
 var renderTimer=null;
 function scheduleRender(){
+  if(transformRaf||transformTimer) endTransform();
   if(renderTimer) clearTimeout(renderTimer);
   renderTimer=setTimeout(render,60);
 }
@@ -983,6 +1300,71 @@ function setSteps(stage){
 }
 
 /* ---------- Photo handling (local only) ---------- */
+/* Sketch/document detection: a mostly light, neutral page (paper) with
+   sparse dark or blue ink, and little skin or saturated colour, is a
+   drawing on paper — not a face photo. For those, remember where the ink
+   is so the poster auto-crops to the drawing, and render() writes bold
+   ink words on empty white instead of averaging the lines away. */
+function analyzeSource(img){
+  state.paperMode=false; state.autoCrop=null;
+  try{
+    var sw=img.naturalWidth||img.width, sh=img.naturalHeight||img.height;
+    if(!sw||!sh) return;
+    var aw=360, ah=Math.max(1,Math.round(360*sh/sw));
+    var c=document.createElement("canvas"); c.width=aw; c.height=ah;
+    var x=c.getContext("2d"); x.drawImage(img,0,0,aw,ah);
+    var data=x.getImageData(0,0,aw,ah).data;
+    var n=aw*ah, lums=[], lightNeutral=0, skin=0, colorful=0, i, r, g, b, l, sat;
+    for(i=0;i<n;i++){
+      r=data[i*4]; g=data[i*4+1]; b=data[i*4+2];
+      l=(0.2126*r+0.7152*g+0.0722*b)/255;
+      sat=(Math.max(r,g,b)-Math.min(r,g,b))/Math.max(1,Math.max(r,g,b));
+      lums.push(l);
+      if(l>0.68 && sat<0.18) lightNeutral++;
+      if(r>g && g>=b && r-b>28 && l>0.20 && l<0.78) skin++;
+      if(sat>0.34 && l>0.12 && l<0.82) colorful++;
+    }
+    lums.sort(function(a,b2){return a-b2;});
+    var median=lums[Math.floor(n*0.5)], paperRef=lums[Math.floor(n*0.85)];
+    var bluePts=[], inkPts=[];
+    for(i=0;i<n;i++){
+      r=data[i*4]; g=data[i*4+1]; b=data[i*4+2];
+      l=(0.2126*r+0.7152*g+0.0722*b)/255;
+      var px=i%aw, py=Math.floor(i/aw);
+      if(b>r+18 && b>=g-5 && l<paperRef-0.06) bluePts.push([px,py]);
+      else if(l<paperRef-0.30 && !(r>g && g>=b && r-b>28)) inkPts.push([px,py]);
+    }
+    var isPaper = lightNeutral/n>0.55 && median>0.60 && skin/n<0.09 && colorful/n<0.12
+      && (bluePts.length/n>0.0012 || inkPts.length/n>0.002)
+      && (bluePts.length+inkPts.length)/n<0.40;
+    if(!isPaper) return;
+    state.paperMode=true;
+    var pts = bluePts.length/n>=0.0012 ? bluePts : inkPts;
+    if(pts.length<40) return;
+    // Drop ink that fills whole rows/columns (table edges, dark cloth) so
+    // the crop follows the drawing, not the furniture around the paper.
+    var colCount={}, rowCount={};
+    pts.forEach(function(p){ colCount[p[0]]=(colCount[p[0]]||0)+1; rowCount[p[1]]=(rowCount[p[1]]||0)+1; });
+    var kept=pts.filter(function(p){ return colCount[p[0]]/ah<0.60 && rowCount[p[1]]/aw<0.60; });
+    if(kept.length>pts.length*0.3) pts=kept;
+    var xs=pts.map(function(p){return p[0];}).sort(function(a,b2){return a-b2;});
+    var ys=pts.map(function(p){return p[1];}).sort(function(a,b2){return a-b2;});
+    function pct(arr,q){ return arr[clamp(Math.floor(arr.length*q),0,arr.length-1)]; }
+    var x0=pct(xs,0.008)/aw, x1=pct(xs,0.992)/aw, y0=pct(ys,0.008)/ah, y1=pct(ys,0.992)/ah;
+    if(x1-x0<0.04 || y1-y0<0.04) return;
+    // Pad the ink box, then expand it to the poster's shape.
+    var cx=(x0+x1)/2*sw, cy=(y0+y1)/2*sh;
+    var cw=(x1-x0)*sw*1.16, ch=(y1-y0)*sh*1.16;
+    var aspect=ART.w/ART.h;
+    if(cw/ch<aspect) cw=ch*aspect; else ch=cw/aspect;
+    if(cw>sw){ cw=sw; ch=cw/aspect; }
+    if(ch>sh){ ch=sh; cw=ch*aspect; }
+    if(cw*ch>0.92*sw*sh) return;   // drawing already fills the frame
+    state.autoCrop={
+      x:clamp(cx-cw/2,0,sw-cw), y:clamp(cy-ch/2,0,sh-ch), w:cw, h:ch
+    };
+  }catch(e){ state.paperMode=false; state.autoCrop=null; }
+}
 var objectUrl=null;
 function loadPhotoFile(file){
   if(!file) return;
@@ -993,6 +1375,13 @@ function loadPhotoFile(file){
     if(objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl=url;
     state.source=img; state.isDemo=false; state.sourceName=file.name||"";
+    analyzeSource(img);
+    if(state.paperMode){
+      // The drawing is auto-cropped and centred; framing starts neutral.
+      state.photoZoom=100; state.photoX=50; state.photoY=50;
+      $("photoZoom").value=100; $("photoZoomVal").textContent="100%";
+      $("photoX").value=50; $("photoY").value=50;
+    }
     $("thumb").src=url;
     $("photoName").textContent=file.name||"Photo";
     $("photobar").classList.add("show");
@@ -1001,24 +1390,24 @@ function loadPhotoFile(file){
     $("framing").classList.remove("hidden");
     $("demoBadge").classList.add("hidden");
     $("tapHint").classList.add("hidden");
-    document.querySelector(".actions").classList.add("sticky");
     setSteps(2);
     render();
-    setStatus(t("ready"),"ok");
+    playTransform();
   };
   img.onerror=function(){ URL.revokeObjectURL(url); setStatus(t("errDecode"),"error"); };
   img.src=url;
 }
 function removePhoto(){
+  endTransform();
   if(objectUrl){URL.revokeObjectURL(objectUrl); objectUrl=null;}
   state.source=makeDemoSource(); state.isDemo=true; state.sourceName="";
+  state.paperMode=false; state.autoCrop=null;
   $("photobar").classList.remove("show");
   $("photoActions").classList.add("hidden");
   $("dropzone").classList.remove("hidden");
   $("framing").classList.add("hidden");
   $("demoBadge").classList.remove("hidden");
   $("tapHint").classList.remove("hidden");
-  document.querySelector(".actions").classList.remove("sticky");
   setSteps(1);
   render();
   setStatus(t("removed"),"");
@@ -1048,9 +1437,10 @@ function bindRange(id,fn){
 }
 bindRange("photoZoom",function(v){state.photoZoom=v;$("photoZoomVal").textContent=Math.round(v)+"%";});
 bindRange("photoY",function(v){state.photoY=v;});
+bindRange("photoX",function(v){state.photoX=v;});
 bindRange("detail",function(v){
   state.detail=v;
-  $("detailVal").textContent = v>=72?t("detailFine"):(v>=38?t("detailBalanced"):t("detailBold"));
+  $("detailVal").textContent = v>=84?t("detailFine"):(v>=45?t("detailBalanced"):t("detailBold"));
 });
 bindRange("contrast",function(v){state.contrast=v;});
 
@@ -1111,7 +1501,7 @@ function applyLang(code){
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
     el.placeholder=t(el.getAttribute("data-i18n-ph"));
   });
-  $("detailVal").textContent = state.detail>=72?t("detailFine"):(state.detail>=38?t("detailBalanced"):t("detailBold"));
+  $("detailVal").textContent = state.detail>=84?t("detailFine"):(state.detail>=45?t("detailBalanced"):t("detailBold"));
   updateWordsSub();
 }
 $("uiLang").addEventListener("change",function(e){applyLang(e.target.value);});
@@ -1136,48 +1526,479 @@ $("zoomRange").addEventListener("input",function(e){
   applyView();
 });
 $("resetView").addEventListener("click",function(){
-  cancelZoomAnim(); state.viewZoom=1; state.panX=0; state.panY=0; applyView();
+  cancelZoomAnim(); state.viewZoom=1; state.panX=0; state.panY=0;
+  $("overlayText").style.opacity="1"; applyView();
 });
 function cancelZoomAnim(){ if(zoomAnim){cancelAnimationFrame(zoomAnim); zoomAnim=null;} }
 $("playZoom").addEventListener("click",function(){
-  cancelZoomAnim();
-  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var dur=reduce?400:3800;
-  var fromZ=3.4, startPanX=0, startPanY=viewport.clientHeight*0.08;
-  var t0=performance.now();
-  function frame(now){
-    var f=clamp((now-t0)/dur,0,1);
-    var e=f<0.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;   // easeInOutCubic
-    state.viewZoom=lerp(fromZ,1,e);
-    state.panX=lerp(startPanX,0,e);
-    state.panY=lerp(startPanY,0,e);
-    applyView();
-    if(f<1) zoomAnim=requestAnimationFrame(frame); else zoomAnim=null;
-  }
-  zoomAnim=requestAnimationFrame(frame);
+  // Always replay the full creation process: photo -> tiny slices ->
+  // words written slice by slice in each slice's colour -> letter-sketch.
+  // (With the demo heart this previews exactly what a photo will do.)
+  playTransform();
 });
 $("tapHint").addEventListener("click",function(e){e.stopPropagation();$("fileInput").click();});
 viewport.addEventListener("click",function(){
   if(state.isDemo && state.viewZoom<=1.01) $("fileInput").click();
 });
-var dragging=null;
+var dragging=null, pointers={}, pinch=null;
 viewport.addEventListener("pointerdown",function(e){
+  if(transformRaf||transformTimer) endTransform();
+  pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  var ids=Object.keys(pointers);
+  if(ids.length===2){
+    cancelZoomAnim(); dragging=null;
+    var a=pointers[ids[0]], b=pointers[ids[1]];
+    pinch={dist:Math.hypot(a.x-b.x,a.y-b.y), zoom:state.viewZoom,
+           panX:state.panX, panY:state.panY,
+           midX:(a.x+b.x)/2, midY:(a.y+b.y)/2};
+    viewport.classList.add("dragging");
+    return;
+  }
   if(state.viewZoom<=1.01) return;
   cancelZoomAnim();
   dragging={x:e.clientX,y:e.clientY,panX:state.panX,panY:state.panY};
   viewport.classList.add("dragging");
-  viewport.setPointerCapture(e.pointerId);
+  try{viewport.setPointerCapture(e.pointerId);}catch(err){}
 });
 viewport.addEventListener("pointermove",function(e){
+  if(pointers[e.pointerId]) pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(pinch && Object.keys(pointers).length>=2){
+    var ids=Object.keys(pointers);
+    var a=pointers[ids[0]], b=pointers[ids[1]];
+    var dist=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch.dist>0){
+      state.viewZoom=clamp(pinch.zoom*dist/pinch.dist,1,4);
+      state.panX=pinch.panX+((a.x+b.x)/2-pinch.midX);
+      state.panY=pinch.panY+((a.y+b.y)/2-pinch.midY);
+      if(state.viewZoom<=1.01){state.panX=0;state.panY=0;}
+      applyView();
+    }
+    return;
+  }
   if(!dragging) return;
   state.panX=dragging.panX+(e.clientX-dragging.x);
   state.panY=dragging.panY+(e.clientY-dragging.y);
   applyView();
 });
 ["pointerup","pointercancel"].forEach(function(ev){
-  viewport.addEventListener(ev,function(){dragging=null;viewport.classList.remove("dragging");});
+  viewport.addEventListener(ev,function(e){
+    delete pointers[e.pointerId];
+    if(Object.keys(pointers).length<2) pinch=null;
+    dragging=null; viewport.classList.remove("dragging");
+  });
 });
+viewport.addEventListener("wheel",function(e){
+  if(!e.ctrlKey) return;
+  e.preventDefault(); cancelZoomAnim();
+  state.viewZoom=clamp(state.viewZoom*(e.deltaY<0?1.12:0.89),1,4);
+  if(state.viewZoom<=1.01){state.panX=0;state.panY=0;}
+  applyView();
+},{passive:false});
 window.addEventListener("resize",applyView);
+
+
+/* ---------- Overlay text (on the picture, PNG and video) ---------- */
+function overlayValue(){ return ($("overlayInput").value||"").trim(); }
+function syncOverlay(){
+  var el=$("overlayText"), v=overlayValue();
+  el.textContent=v;
+  el.classList.toggle("hidden",!v);
+}
+$("overlayInput").addEventListener("input",syncOverlay);
+function drawOverlay(ctx,w,h,alpha){
+  var text=overlayValue();
+  if(!text||alpha<=0) return;
+  var size=w*0.042;
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  function setFont(px){ ctx.font='italic 600 '+px+'px "Playfair Display",Georgia,serif'; }
+  setFont(size);
+  var maxW=w*0.88, tw=ctx.measureText(text).width;
+  if(tw>maxW-size*1.6){ size=size*(maxW-size*1.6)/tw; setFont(size); tw=ctx.measureText(text).width; }
+  var padX=size*0.8, pillW=tw+padX*2, pillH=size*1.85;
+  var cx=w/2, cy=h*0.855;
+  ctx.fillStyle="rgba(24,10,14,0.48)";
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(cx-pillW/2,cy-pillH/2,pillW,pillH,pillH/2);
+  else ctx.rect(cx-pillW/2,cy-pillH/2,pillW,pillH);
+  ctx.fill();
+  ctx.fillStyle="#ffffff";
+  ctx.fillText(text,cx,cy+size*0.04);
+  ctx.restore();
+}
+
+
+/* ---------- Creation video (auto-plays on upload, 10 seconds, slow) ----------
+   Exactly the process, shown step by step:
+     1. the original photo
+     2. the exact colour sketch forms and becomes the background
+     3. the sketch is cut into very small slices (the grid appears)
+     4. slice by slice, top to bottom, letters in exactly each slice's
+        colour fill the sketch — below the glowing writing line the
+        sketch background still shows, above it the letters have filled it
+     5. the finished exact sketch made of letters (sketch faintly beneath),
+        overlay text fades in
+   The same drawing is recorded into the downloadable video. */
+var TRANSFORM_MS=10000;
+var T_PHOTO=1200, T_SKETCH=2700, T_SLICE=3900, T_WRITE=9000;  // phases (ms)
+function easeInOut(f){ return f<0.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2; }
+function overlayAlphaFor(elapsed){ return clamp((elapsed-9050)/850,0,1); }
+function writeProgress(elapsed){
+  if(elapsed<=T_SLICE) return 0;
+  if(elapsed>=T_WRITE) return 1;
+  var q=(elapsed-T_SLICE)/(T_WRITE-T_SLICE);
+  // Mostly steady writing, gently slower at the very start and end.
+  return lerp(q,q*q*(3-2*q),0.35);
+}
+function makeOriginalPoster(){
+  var c=document.createElement("canvas"); c.width=W; c.height=H;
+  var x=c.getContext("2d");
+  x.fillStyle=rgba(lastBgColor,1); x.fillRect(0,0,W,H);
+  try{ x.filter="brightness(1.10) contrast(1.05) saturate(1.12)"; }catch(e){}
+  x.drawImage(sampleCanvas,ART.x,ART.y,ART.w,ART.h);
+  try{ x.filter="none"; }catch(e){}
+  x.strokeStyle="rgba(140,110,115,0.55)"; x.lineWidth=2;
+  x.strokeRect(ART.x,ART.y,ART.w,ART.h);
+  return c;
+}
+function makeSketchPoster(){
+  // The exact colour sketch as a full poster: the background the letters
+  // will fill, shown forming in the creation video.
+  var c=document.createElement("canvas"); c.width=W; c.height=H;
+  var x=c.getContext("2d");
+  x.fillStyle=rgba(lastBgColor,1); x.fillRect(0,0,W,H);
+  x.drawImage(sketchCanvas,ART.x,ART.y,ART.w,ART.h);
+  x.strokeStyle="rgba(140,110,115,0.55)"; x.lineWidth=2;
+  x.strokeRect(ART.x,ART.y,ART.w,ART.h);
+  return c;
+}
+function snapshotArt(){
+  var c=document.createElement("canvas"); c.width=W; c.height=H;
+  c.getContext("2d").drawImage($("art"),0,0);
+  return c;
+}
+function drawTransform(ctx,w,h,elapsed,orig,sketch,mosaic){
+  ctx.save();
+  ctx.scale(w/W,h/H);
+  ctx.fillStyle=rgba(lastBgColor,1); ctx.fillRect(0,0,W,H);
+  var el=clamp(elapsed,0,TRANSFORM_MS);
+  var prog=writeProgress(el);
+
+  // Gentle push-in while it is being made, settling to full frame at the end.
+  var zoom;
+  if(el<T_PHOTO) zoom=lerp(1,1.03,easeInOut(el/T_PHOTO));
+  else if(el<T_WRITE) zoom=lerp(1.05,1.02,prog);
+  else zoom=lerp(1.02,1,easeInOut((el-T_WRITE)/(TRANSFORM_MS-T_WRITE)));
+  ctx.translate(W/2,H*0.44); ctx.scale(zoom,zoom); ctx.translate(-W/2,-H*0.44);
+
+  // The writing frontier: a soft diagonal, left side slightly ahead,
+  // like a hand writing line after line.
+  var frontierY=ART.y-40+prog*(ART.h+110);
+  var slant=ART.h*0.045;
+  function frontierAt(x){ return frontierY+slant*(0.5-(x-ART.x)/ART.w); }
+
+  function drawPhoto(){
+    ctx.drawImage(orig,0,0,W,H);
+  }
+  function drawSketch(alpha){
+    ctx.save(); ctx.globalAlpha=alpha;
+    ctx.drawImage(sketch,0,0,W,H);
+    ctx.restore();
+  }
+  function drawSliceGrid(alpha,belowFrontierOnly){
+    // The cuts: fine grid lines in the poster colour over the photo,
+    // so it visibly falls into very small slices.
+    if(alpha<=0) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ART.x,ART.y,ART.w,ART.h); ctx.clip();
+    if(belowFrontierOnly){
+      ctx.beginPath();
+      ctx.moveTo(ART.x,frontierAt(ART.x));
+      ctx.lineTo(ART.x+ART.w,frontierAt(ART.x+ART.w));
+      ctx.lineTo(ART.x+ART.w,ART.y+ART.h);
+      ctx.lineTo(ART.x,ART.y+ART.h);
+      ctx.closePath(); ctx.clip();
+    }
+    var stepX=44, stepY=44;
+    ctx.strokeStyle=rgba(lastBgColor,0.85*alpha); ctx.lineWidth=4;
+    ctx.beginPath();
+    for(var gx=ART.x+stepX; gx<ART.x+ART.w; gx+=stepX){ ctx.moveTo(gx,ART.y); ctx.lineTo(gx,ART.y+ART.h); }
+    for(var gy=ART.y+stepY; gy<ART.y+ART.h; gy+=stepY){ ctx.moveTo(ART.x,gy); ctx.lineTo(ART.x+ART.w,gy); }
+    ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,"+(0.35*alpha)+")"; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    for(var hx=ART.x+stepX; hx<ART.x+ART.w; hx+=stepX){ ctx.moveTo(hx-2.5,ART.y); ctx.lineTo(hx-2.5,ART.y+ART.h); }
+    for(var hy=ART.y+stepY; hy<ART.y+ART.h; hy+=stepY){ ctx.moveTo(ART.x,hy-2.5); ctx.lineTo(ART.x+ART.w,hy-2.5); }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if(el<T_PHOTO){
+    // 1. The original photo
+    drawPhoto();
+  }else if(el<T_SKETCH){
+    // 2. The exact colour sketch forms as the background: it sweeps in
+    //    over the photo, top to bottom, until only the sketch remains.
+    var qs=easeInOut((el-T_PHOTO)/(T_SKETCH-T_PHOTO));
+    drawPhoto();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0,0,W,ART.y+ART.h*qs+40); ctx.clip();
+    drawSketch(1);
+    ctx.restore();
+    var sketchY=ART.y+ART.h*qs;
+    ctx.save();
+    ctx.strokeStyle="rgba(255,214,140,0.9)"; ctx.lineWidth=3;
+    ctx.shadowColor="rgba(255,180,90,0.9)"; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.moveTo(ART.x,sketchY); ctx.lineTo(ART.x+ART.w,sketchY); ctx.stroke();
+    ctx.restore();
+  }else if(el<T_SLICE){
+    // 3. Cutting the sketch into tiny slices: the grid sweeps in
+    var q=(el-T_SKETCH)/(T_SLICE-T_SKETCH);
+    drawSketch(1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ART.x,ART.y,ART.w,ART.h*easeInOut(q)+30); ctx.clip();
+    drawSliceGrid(1,false);
+    ctx.restore();
+    // Cutting line
+    var cutY=ART.y+ART.h*easeInOut(q);
+    ctx.save();
+    ctx.strokeStyle="rgba(255,214,140,0.9)"; ctx.lineWidth=3;
+    ctx.shadowColor="rgba(255,180,90,0.9)"; ctx.shadowBlur=16;
+    ctx.beginPath(); ctx.moveTo(ART.x,cutY); ctx.lineTo(ART.x+ART.w,cutY); ctx.stroke();
+    ctx.restore();
+  }else if(el<T_WRITE){
+    // 4. Letters fill the sketch slice by slice: the sketch background
+    //    below the frontier (still sliced), letters above it in exactly
+    //    each slice's colour, glowing writing line between them.
+    drawSketch(1);
+    drawSliceGrid(0.55,true);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(ART.x,ART.y-60);
+    ctx.lineTo(ART.x+ART.w,ART.y-60);
+    ctx.lineTo(ART.x+ART.w,frontierAt(ART.x+ART.w));
+    ctx.lineTo(ART.x,frontierAt(ART.x));
+    ctx.closePath(); ctx.clip();
+    ctx.drawImage(mosaic,0,0,W,H);
+    ctx.restore();
+    // Freshly written words flash softly right at the frontier
+    if(mosaicSlices.length){
+      ctx.save();
+      ctx.beginPath(); ctx.rect(ART.x,ART.y,ART.w,ART.h); ctx.clip();
+      ctx.textBaseline="middle"; ctx.textAlign="left";
+      ctx.font="800 "+mosaicFontPx.toFixed(1)+"px system-ui,-apple-system,\"Segoe UI\",Roboto,\"Noto Sans\",sans-serif";
+      var band=mosaicFontPx*2.6;
+      for(var i=0;i<mosaicSlices.length;i++){
+        var sl=mosaicSlices[i];
+        if(!sl.word || sl.alpha<0.05) continue;
+        var sy=ART.y+sl.y+sl.h/2, fx=ART.x+sl.x;
+        var d=frontierAt(fx)-sy;
+        if(d>0&&d<band){
+          ctx.fillStyle="rgba(255,252,246,"+(0.55*(1-d/band)).toFixed(3)+")";
+          ctx.fillText(sl.word,fx,sy);
+        }
+      }
+      ctx.restore();
+    }
+    // The glowing writing line
+    ctx.save();
+    ctx.strokeStyle="rgba(255,214,140,0.95)"; ctx.lineWidth=3.5;
+    ctx.shadowColor="rgba(255,180,90,0.95)"; ctx.shadowBlur=18;
+    ctx.beginPath();
+    ctx.moveTo(ART.x,frontierAt(ART.x));
+    ctx.lineTo(ART.x+ART.w,frontierAt(ART.x+ART.w));
+    ctx.stroke();
+    ctx.restore();
+  }else{
+    // 4. Finished: the whole photo as a sketch of letters
+    ctx.drawImage(mosaic,0,0,W,H);
+  }
+
+  // Progress bar while it is being made (also recorded into the video)
+  if(el<T_WRITE+250){
+    var barA=el<T_WRITE?1:1-(el-T_WRITE)/250;
+    var bw=ART.w*0.72, bx=W/2-bw/2, by=ART.y+ART.h-30, bh=9;
+    ctx.save(); ctx.globalAlpha=0.9*barA;
+    ctx.fillStyle="rgba(20,10,14,0.45)";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,bh/2); else ctx.rect(bx,by,bw,bh);
+    ctx.fill();
+    var fw=Math.max(bh,bw*clamp(el/TRANSFORM_MS,0,1));
+    ctx.fillStyle="#e5486c";
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(bx,by,fw,bh,bh/2); else ctx.rect(bx,by,fw,bh);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+var transformRaf=null, transformTimer=null;
+function endTransform(){
+  if(transformRaf){ cancelAnimationFrame(transformRaf); transformRaf=null; }
+  if(transformTimer){ clearTimeout(transformTimer); transformTimer=null; }
+  $("transform").classList.add("hidden");
+  $("creatingPill").classList.add("hidden");
+  $("skipTransform").classList.add("hidden");
+  $("overlayText").style.opacity="1";
+  if(state.isDemo) $("tapHint").classList.remove("hidden");
+}
+function playTransform(){
+  endTransform();
+  cancelZoomAnim();
+  state.viewZoom=1; state.panX=0; state.panY=0; applyView();
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ $("overlayText").style.opacity="1"; setStatus(t("ready"),"ok"); return; }
+  var orig=makeOriginalPoster(), sketch=makeSketchPoster(), mosaic=snapshotArt();
+  var tc=$("transform"), tx=tc.getContext("2d");
+  // Bring the picture into view (on phones the upload button is below it)
+  if(window.innerWidth<960){
+    try{ viewport.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){}
+  }
+  drawTransform(tx,W,H,0,orig,sketch,mosaic);
+  tc.classList.remove("hidden");
+  $("tapHint").classList.add("hidden");
+  $("creatingPill").classList.remove("hidden");
+  $("creatingPill").textContent=t("phasePhoto");
+  $("skipTransform").classList.remove("hidden");
+  $("overlayText").style.opacity="0";
+  setStatus(t("transforming"),"");
+  if(musicOn && !previewTimer) playMusicFor(TRANSFORM_MS/1000+0.8);
+  var delay=(window.innerWidth<960)?480:60;
+  var lastPill="";
+  transformTimer=setTimeout(function(){
+    transformTimer=null;
+    var t0=performance.now();
+    function frame(now){
+      var el=now-t0;
+      drawTransform(tx,W,H,el,orig,sketch,mosaic);
+      $("overlayText").style.opacity=String(overlayAlphaFor(el));
+      var pill;
+      if(el<T_PHOTO) pill=t("phasePhoto");
+      else if(el<T_SKETCH) pill=t("phaseSketch");
+      else if(el<T_SLICE) pill=t("phaseSlicing");
+      else if(el<T_WRITE) pill=t("phaseWriting").replace("{p}",Math.round(writeProgress(el)*100));
+      else pill=t("phaseDone");
+      if(pill!==lastPill){ lastPill=pill; $("creatingPill").textContent=pill; }
+      if(el<TRANSFORM_MS) transformRaf=requestAnimationFrame(frame);
+      else { endTransform(); setStatus(t("ready"),"ok"); }
+    }
+    transformRaf=requestAnimationFrame(frame);
+  },delay);
+}
+$("skipTransform").addEventListener("click",function(e){
+  e.stopPropagation(); endTransform(); setStatus(t("ready"),"ok");
+});
+
+/* ---------- Original romantic instrumental (generated live, no recordings) ----------
+   A slow piano-and-strings piece composed for this app: D - Bm - G - A chords
+   with an original melody. It is synthesized with WebAudio, so the video can
+   carry the same music as an audio track. */
+var musicOn=true, audioCtx=null, musicMaster=null, previewTimer=null, previewUntil=0;
+function ensureAudio(){
+  if(!audioCtx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return null;
+    audioCtx=new AC();
+    musicMaster=audioCtx.createGain();
+    musicMaster.gain.value=0.9;
+    var comp=audioCtx.createDynamicsCompressor();
+    musicMaster.connect(comp); comp.connect(audioCtx.destination);
+  }
+  if(audioCtx.state==="suspended") audioCtx.resume();
+  return audioCtx;
+}
+function tone(ctx,dest,freq,at,dur,peak,type){
+  var osc=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+  osc.type=type||"triangle"; osc.frequency.value=freq;
+  f.type="lowpass"; f.frequency.value=Math.min(4200,freq*6);
+  g.gain.setValueAtTime(0,at);
+  g.gain.linearRampToValueAtTime(peak,at+0.03);
+  g.gain.exponentialRampToValueAtTime(Math.max(peak*0.25,0.0001),at+dur*0.55);
+  g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+  osc.connect(f); f.connect(g); g.connect(dest);
+  osc.start(at); osc.stop(at+dur+0.05);
+}
+function padChord(ctx,dest,freqs,at,dur){
+  freqs.forEach(function(freq){
+    [-4,4].forEach(function(cents){
+      var osc=ctx.createOscillator(), g=ctx.createGain(), f=ctx.createBiquadFilter();
+      osc.type="sawtooth"; osc.frequency.value=freq; osc.detune.value=cents;
+      f.type="lowpass"; f.frequency.value=900;
+      g.gain.setValueAtTime(0,at);
+      g.gain.linearRampToValueAtTime(0.016,at+dur*0.35);
+      g.gain.linearRampToValueAtTime(0.0001,at+dur);
+      osc.connect(f); f.connect(g); g.connect(dest);
+      osc.start(at); osc.stop(at+dur+0.05);
+    });
+  });
+}
+var CHORDS=[
+  {bass:73.42, pad:[146.83,220.00,293.66,369.99]},   // D
+  {bass:61.74, pad:[123.47,185.00,246.94,293.66]},   // Bm
+  {bass:98.00, pad:[196.00,246.94,293.66,392.00]},   // G
+  {bass:55.00, pad:[110.00,164.81,220.00,277.18]}    // A
+];
+var MELODY=[ // [beat, freq, beats] original line, 16 beats = one loop
+  [0,440.00,1.5],[1.5,369.99,0.5],[2,329.63,1],[3,369.99,1],
+  [4,493.88,1.5],[5.5,440.00,0.5],[6,369.99,2],
+  [8,392.00,1],[9,493.88,1],[10,587.33,1.5],[11.5,493.88,0.5],
+  [12,440.00,1],[13,369.99,1],[14,329.63,1],[15,293.66,1]
+];
+function scheduleMusic(ctx,dest,startAt,seconds){
+  var beat=0.833; // ~72 bpm
+  var loops=Math.ceil(seconds/(16*beat))+1;
+  for(var L=0;L<loops;L++){
+    var base=startAt+L*16*beat;
+    if(base>startAt+seconds) break;
+    for(var c=0;c<4;c++){
+      var at=base+c*4*beat;
+      if(at>startAt+seconds) break;
+      padChord(ctx,dest,CHORDS[c].pad,at,4*beat+0.4);
+      tone(ctx,dest,CHORDS[c].bass,at,3.6*beat,0.10,"sine");
+      tone(ctx,dest,CHORDS[c].bass*2,at+2*beat,1.8*beat,0.035,"sine");
+    }
+    MELODY.forEach(function(n){
+      var at2=base+n[0]*beat;
+      if(at2>startAt+seconds) return;
+      tone(ctx,dest,n[1],at2,n[2]*beat+0.55,0.16,"triangle");
+      tone(ctx,dest,n[1]*2,at2,n[2]*beat+0.3,0.035,"sine");
+    });
+  }
+}
+function playMusicFor(seconds,extraDest){
+  if(!musicOn) return null;
+  var ctx=ensureAudio();
+  if(!ctx) return null;
+  scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,seconds);
+  if(extraDest) scheduleMusic(ctx,extraDest,ctx.currentTime+0.06,seconds);
+  return ctx;
+}
+function stopPreview(){
+  if(previewTimer){ clearInterval(previewTimer); previewTimer=null; }
+  previewUntil=0;
+}
+function startPreview(){
+  var ctx=ensureAudio();
+  if(!ctx) return;
+  stopPreview();
+  var loopSec=16*0.833;
+  scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,loopSec);
+  previewUntil=Date.now()+loopSec*1000;
+  previewTimer=setInterval(function(){
+    if(!musicOn){ stopPreview(); return; }
+    if(Date.now()>previewUntil-400){
+      scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,loopSec);
+      previewUntil=Date.now()+loopSec*1000;
+    }
+  },500);
+}
+$("musicSwitch").addEventListener("click",function(){
+  musicOn=!musicOn;
+  this.setAttribute("aria-checked",musicOn?"true":"false");
+  if(musicOn) startPreview();
+  else stopPreview();
+});
 
 /* ---------- Downloads ---------- */
 function saveBlob(blob,name){
@@ -1187,7 +2008,11 @@ function saveBlob(blob,name){
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
 }
 $("downloadPng").addEventListener("click",function(){
-  $("art").toBlob(function(blob){
+  var out=document.createElement("canvas"); out.width=W; out.height=H;
+  var octx=out.getContext("2d");
+  octx.drawImage($("art"),0,0);
+  drawOverlay(octx,W,H,1);
+  out.toBlob(function(blob){
     if(!blob){setStatus(t("errDecode"),"error");return;}
     saveBlob(blob,"jazz-love-mosaic.png");
     setSteps(3);
@@ -1207,8 +2032,24 @@ $("downloadVideo").addEventListener("click",function(){
   var vw=720, vh=900;
   var vc=document.createElement("canvas"); vc.width=vw; vc.height=vh;
   var vx=vc.getContext("2d");
+  endTransform();
   var stream=vc.captureStream(30);
-  var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+  var dur=TRANSFORM_MS, hold=0;
+  var origPoster=makeOriginalPoster(), sketchPoster=makeSketchPoster(), mosaicPoster=snapshotArt();
+  if(musicOn){
+    var actx=ensureAudio();
+    if(actx && actx.createMediaStreamDestination){
+      var audioDest=actx.createMediaStreamDestination();
+      var musicGain=actx.createGain(); musicGain.gain.value=0.9;
+      musicGain.connect(audioDest);
+      scheduleMusic(actx,musicGain,actx.currentTime+0.06,(dur+hold)/1000+0.6);
+      if(!previewTimer) scheduleMusic(actx,musicMaster,actx.currentTime+0.06,(dur+hold)/1000+0.6);
+      audioDest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+    }
+  }
+  var rec;
+  try{ rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:128000}); }
+  catch(e){ rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }
   var chunks=[];
   rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
   rec.onstop=function(){
@@ -1221,17 +2062,11 @@ $("downloadVideo").addEventListener("click",function(){
   btn.disabled=true;
   setStatus(t("recording"),"");
   rec.start(200);
-  var dur=4200, hold=900, t0=performance.now();
+  var t0=performance.now();
   function frame(now){
     var el=now-t0;
-    var f=clamp(el/dur,0,1);
-    var e=f<0.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;
-    var scale=lerp(3.4,1,e);
-    var sw2=W/scale, sh2=H/scale;
-    var cx=W/2, cy=H*0.42;
-    var sx=clamp(cx-sw2/2,0,W-sw2), sy=clamp(cy-sh2/2,0,H-sh2);
-    vx.fillStyle="#ffffff"; vx.fillRect(0,0,vw,vh);
-    vx.drawImage($("art"),sx,sy,sw2,sh2,0,0,vw,vh);
+    drawTransform(vx,vw,vh,el,origPoster,sketchPoster,mosaicPoster);
+    drawOverlay(vx,vw,vh,overlayAlphaFor(el));
     if(el<dur+hold) requestAnimationFrame(frame);
     else rec.stop();
   }
@@ -1240,6 +2075,7 @@ $("downloadVideo").addEventListener("click",function(){
 
 /* ---------- Init ---------- */
 state.source=makeDemoSource();
+syncOverlay();
 applyLang("en");
 setSteps(1);
 render();
