@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Jazz Love Mosaic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf7f4; --surface:#ffffff; --surface2:#f7ece9; --ink:#2c181d; --muted:#75565e;
+    --line:#ecd9d5; --primary:#b91c3f; --primary-ink:#ffffff; --primary-soft:#fbe3e9;
+    --gold:#9a741f; --ok:#137547; --err:#b3261e; --stage:#f3e2de; --shadow:0 18px 44px rgba(92,25,42,.13);
+    --radius:22px;
+  }
+  html[data-theme="dark"]{
+    --bg:#171114; --surface:#22181d; --surface2:#2c1f26; --ink:#f7ecee; --muted:#c4a7ae;
+    --line:#3d2a33; --primary:#e5486c; --primary-ink:#ffffff; --primary-soft:#3d1e2a;
+    --gold:#e3c07a; --ok:#5fce96; --err:#ff9d94; --stage:#100b0e; --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: dark){
+    html[data-theme="system"]{
+      --bg:#171114; --surface:#22181d; --surface2:#2c1f26; --ink:#f7ecee; --muted:#c4a7ae;
+      --line:#3d2a33; --primary:#e5486c; --primary-soft:#3d1e2a;
+      --gold:#e3c07a; --ok:#5fce96; --err:#ff9d94; --stage:#100b0e; --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+    outline:3px solid var(--primary); outline-offset:2px;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:18px 18px 40px}
+  /* top row: progress + language/theme */
+  .toprow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .steps{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .step{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;color:var(--muted)}
+  .step .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;background:var(--surface);flex:none}
+  .step.current{color:var(--ink)}
+  .step.current .dot{border-color:var(--primary);color:var(--primary)}
+  .step.done{color:var(--ink)}
+  .step.done .dot{background:var(--primary);border-color:var(--primary);color:#fff}
+  .step .bar{width:26px;height:2px;background:var(--line);border-radius:2px}
+  .prefs{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .pref label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+  select{
+    min-height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:8px 34px 8px 12px;font-weight:600;
+  }
+  [dir="rtl"] select{padding:8px 12px 8px 34px}
+  .segmented{display:flex;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+  .segmented button{
+    border:0;background:transparent;border-radius:10px;min-height:44px;padding:8px 14px;
+    font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:7px;
+  }
+  .segmented button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);font-weight:800}
+  .segmented svg{width:17px;height:17px;flex:none}
+  /* layout */
+  .layout{display:grid;gap:26px;grid-template-areas:"intro" "stage" "controls"}
+  .intro{grid-area:intro;max-width:62ch}
+  .stagecol{grid-area:stage;min-width:0}
+  .controls{grid-area:controls;min-width:0}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(360px,440px) 1fr;grid-template-areas:"intro stage" "controls stage";align-items:start;gap:30px 40px}
+    .stagecol{position:sticky;top:18px}
+  }
+  h1{
+    font-family:"Playfair Display",Georgia,serif;font-weight:700;
+    font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.08;margin:0 0 12px;letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--primary)}
+  .lede{margin:0;font-size:1.05rem;color:var(--muted);max-width:56ch}
+  .lede strong{color:var(--ink)}
+  /* stage */
+  .stagecard{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+  .viewport{
+    position:relative;overflow:hidden;border-radius:12px;background:var(--stage);
+    aspect-ratio:4/5;touch-action:none;cursor:grab;
+  }
+  .viewport.dragging{cursor:grabbing}
+  .viewport.dragover{outline:3px dashed var(--primary);outline-offset:-10px}
+  #art{width:100%;height:100%;display:block;transform-origin:center center;will-change:transform}
+  .badge{
+    position:absolute;top:12px;inset-inline-start:12px;z-index:3;
+    background:var(--ink);color:var(--bg);font-size:.78rem;font-weight:700;
+    padding:6px 12px;border-radius:999px;display:inline-flex;gap:7px;align-items:center;
+  }
+  .badge svg{width:14px;height:14px}
+  .zoombar{display:flex;align-items:center;gap:12px;padding:14px 4px 2px;flex-wrap:wrap}
+  .zoombar .zlabel{font-weight:700;font-size:.9rem;display:inline-flex;gap:7px;align-items:center}
+  .zoombar .zlabel svg{width:18px;height:18px;color:var(--primary)}
+  .zoombar input[type="range"]{flex:1;min-width:130px}
+  .zoomval{font-variant-numeric:tabular-nums;font-weight:800;min-width:52px;text-align:end}
+  .hint{font-size:.86rem;color:var(--muted);margin:6px 4px 0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .actions.sticky{
+    position:sticky;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;
+  }
+  .taphint{
+    position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap;
+    background:var(--primary);color:#fff;font-weight:800;font-size:.92rem;
+    padding:11px 20px;border-radius:999px;border:0;box-shadow:var(--shadow);min-height:44px;
+  }
+  .btn{
+    min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);
+    padding:12px 20px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    box-shadow:var(--shadow);
+  }
+  .btn svg{width:19px;height:19px;flex:none}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);flex:1;min-width:190px;font-size:1.02rem}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .status{min-height:1.5em;margin:12px 4px 0;font-size:.92rem;color:var(--muted)}
+  .status.error{color:var(--err);font-weight:600}
+  .status.ok{color:var(--ok);font-weight:600}
+  /* controls panel */
+  .panel{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:6px 22px 22px}
+  .section{padding:20px 0 4px;border-bottom:1px solid var(--line)}
+  .section:last-child{border-bottom:0}
+  .section h2{font-size:1.02rem;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+  .section h2 svg{width:19px;height:19px;color:var(--primary)}
+  .section .sub{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:7px}
+  .field .fhint{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+  input[type="text"]{
+    width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--bg);padding:12px 14px;
+  }
+  input[type="range"]{width:100%;min-height:44px;accent-color:var(--primary);margin:0}
+  .range-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-top:-4px}
+  .range-row b{color:var(--ink)}
+  .dropzone{
+    width:100%;border:2px dashed var(--primary);background:var(--primary-soft);
+    border-radius:16px;padding:22px 16px;text-align:center;min-height:96px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .dropzone svg{width:30px;height:30px;color:var(--primary)}
+  .dropzone .dz-title{font-weight:800;font-size:1.02rem}
+  .dropzone .dz-sub{color:var(--muted);font-size:.88rem}
+  .privacy{display:flex;gap:9px;align-items:flex-start;margin:12px 0 16px;font-size:.9rem;color:var(--muted)}
+  .privacy svg{width:18px;height:18px;flex:none;color:var(--ok);margin-top:2px}
+  .privacy strong{color:var(--ink)}
+  .photobar{display:none;align-items:center;gap:14px;margin-bottom:16px}
+  .photobar.show{display:flex}
+  .photobar img{width:58px;height:58px;object-fit:cover;border-radius:12px;border:1.5px solid var(--line)}
+  .photobar .pmeta{flex:1;min-width:0}
+  .photobar .pname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .photobar .psub{font-size:.85rem;color:var(--muted)}
+  .linkbtn{background:none;border:0;min-height:44px;padding:8px 10px;font-weight:700;color:var(--primary);display:inline-flex;align-items:center;gap:6px;border-radius:10px}
+  .linkbtn svg{width:16px;height:16px}
+  .linkbtn.danger{color:var(--err)}
+  .photo-actions{display:flex;flex-wrap:wrap;gap:2px 8px;margin:-6px 0 14px}
+  .mode-seg{width:100%}
+  .mode-seg button{flex:1;justify-content:center;min-width:0}
+  @media (max-width:560px){
+    .wrap{padding:14px 14px 36px}
+    .step{font-size:.8rem;gap:6px}
+    .step .dot{width:25px;height:25px}
+    .step .bar{width:12px}
+    .segmented button{padding:8px 11px}
+    .panel{padding:6px 16px 18px}
+  }
+  .styles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+  .stylebtn{
+    border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:10px;
+    text-align:start;min-height:86px;position:relative;min-width:0;overflow:hidden;
+  }
+  .stylebtn .swatch{height:38px;border-radius:9px;display:flex;align-items:center;padding:0 10px;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:.95rem;overflow:hidden;white-space:nowrap}
+  .stylebtn .sname{display:block;font-weight:700;font-size:.9rem;margin-top:8px}
+  .stylebtn .check{
+    position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border-radius:50%;
+    background:var(--primary);color:#fff;display:none;place-items:center;
+  }
+  .stylebtn .check svg{width:14px;height:14px}
+  .stylebtn[aria-pressed="true"]{border-color:var(--primary)}
+  .stylebtn[aria-pressed="true"] .check{display:grid}
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0 16px}
+  .switchrow .slabel{font-weight:700;font-size:.92rem}
+  .switchrow .shint{font-size:.85rem;color:var(--muted)}
+  .switch{position:relative;flex:none;width:56px;height:44px;background:none;border:0;padding:0}
+  .switch .track{position:absolute;inset:6px 0;border-radius:999px;background:var(--surface2);border:1.5px solid var(--line);transition:background .15s}
+  .switch .thumb{position:absolute;top:11px;inset-inline-start:5px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+  .switch[aria-checked="true"] .track{background:var(--primary);border-color:var(--primary)}
+  .switch[aria-checked="true"] .thumb{transform:translateX(24px);background:#fff}
+  [dir="rtl"] .switch[aria-checked="true"] .thumb{transform:translateX(-24px)}
+  .hidden{display:none !important}
+  footer{margin-top:34px;color:var(--muted);font-size:.88rem;text-align:center}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow">
+    <nav class="steps" aria-label="Progress">
+      <span class="step current" id="step1"><span class="dot">1</span><span data-i18n="step1">Add photo</span></span>
+      <span class="step"><span class="bar" aria-hidden="true"></span></span>
+      <span class="step" id="step2"><span class="dot">2</span><span data-i18n="step2">Choose words</span></span>
+      <span class="step"><span class="bar" aria-hidden="true"></span></span>
+      <span class="step" id="step3"><span class="dot">3</span><span data-i18n="step3">Download</span></span>
+    </nav>
+    <div class="prefs">
+      <div class="pref">
+        <label for="uiLang" data-i18n="language">Language</label>
+        <select id="uiLang">
+          <option value="en" selected>English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="mr">मराठी</option>
+          <option value="bn">বাংলা</option>
+          <option value="ur">اردو</option>
+          <option value="ar">العربية</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+      <div class="pref">
+        <label id="themeLabel" data-i18n="theme">Theme</label>
+        <div class="segmented" role="group" aria-labelledby="themeLabel">
+          <button type="button" data-theme-btn="dark" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <span data-i18n="dark">Dark</span>
+          </button>
+          <button type="button" data-theme-btn="system" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span data-i18n="system">System</span>
+          </button>
+          <button type="button" data-theme-btn="light" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span data-i18n="day">Day</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="layout">
+    <div class="intro">
+      <h1 data-i18n-html="headline">Your photo, written in <em>love.</em></h1>
+      <p class="lede" data-i18n-html="lede">Add a photo and watch it reappear in thousands of tiny <strong>“I love you”</strong> words, in many languages. Zoom in to read the words — zoom out to see the face.</p>
+    </div>
+
+    <div class="stagecol">
+      <div class="stagecard">
+        <div class="viewport" id="viewport">
+          <span class="badge" id="demoBadge">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span data-i18n="demoBadge">Demo heart — add your photo</span>
+          </span>
+          <button type="button" class="taphint" id="tapHint" data-i18n="tapHint">Tap to add your photo</button>
+          <canvas id="art" width="1080" height="1350" role="img" aria-label="Typographic mosaic artwork made of tiny love words"></canvas>
+        </div>
+        <div class="zoombar">
+          <span class="zlabel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+            <span data-i18n="zoom">Zoom</span>
+          </span>
+          <input type="range" id="zoomRange" min="100" max="400" step="5" value="100" aria-label="Zoom" />
+          <span class="zoomval" id="zoomVal">100%</span>
+          <button type="button" class="linkbtn" id="playZoom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span data-i18n="playZoom">Play zoom-out</span>
+          </button>
+          <button type="button" class="linkbtn hidden" id="resetView">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span data-i18n="resetView">Reset view</span>
+          </button>
+        </div>
+        <p class="hint" data-i18n="dragHint">Tip: zoom in, then drag the picture to look around and read the words.</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="downloadPng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+          <span data-i18n="downloadPng">Download picture (PNG)</span>
+        </button>
+        <button type="button" class="btn" id="downloadVideo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+          <span data-i18n="downloadVideo">Zoom video</span>
+        </button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
+
+    <div class="controls">
+      <div class="panel">
+        <!-- 1 Photo -->
+        <section class="section" aria-labelledby="hPhoto">
+          <h2 id="hPhoto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span data-i18n="photoTitle">1 · Your photo</span>
+          </h2>
+          <p class="sub" data-i18n="photoSub">A clear face photo works best. You can also drop the photo onto the picture.</p>
+
+          <div class="photobar" id="photobar">
+            <img id="thumb" alt="" />
+            <div class="pmeta">
+              <div class="pname" id="photoName"></div>
+              <div class="psub" data-i18n="photoReady">Photo ready — mosaic updated.</div>
+            </div>
+          </div>
+          <div class="photo-actions hidden" id="photoActions">
+            <button type="button" class="linkbtn" id="replacePhoto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span data-i18n="replacePhoto">Use a different photo</span>
+            </button>
+            <button type="button" class="linkbtn danger" id="removePhoto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span data-i18n="removePhoto">Remove photo</span>
+            </button>
+          </div>
+
+          <button type="button" class="dropzone" id="dropzone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>
+            <span class="dz-title" data-i18n="addPhoto">Tap to add your photo</span>
+            <span class="dz-sub" data-i18n="addPhotoSub">JPG or PNG from your phone or computer</span>
+          </button>
+          <input type="file" id="fileInput" accept="image/*" class="hidden" aria-label="Choose a photo" />
+          <p class="privacy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span data-i18n-html="privacy"><strong>Private by design:</strong> your photo is processed only in this browser, on your device. Nothing is uploaded anywhere.</span>
+          </p>
+
+          <div id="framing" class="hidden">
+            <div class="field">
+              <label for="photoZoom" data-i18n="photoZoom">Photo zoom (crop closer)</label>
+              <input type="range" id="photoZoom" min="100" max="220" step="2" value="100" />
+              <div class="range-row"><span data-i18n="fullPhoto">Full photo</span><b id="photoZoomVal">100%</b><span data-i18n="closer">Closer</span></div>
+            </div>
+            <div class="field">
+              <label for="photoY" data-i18n="photoY">Move photo up / down</label>
+              <input type="range" id="photoY" min="0" max="100" step="1" value="32" />
+              <div class="range-row"><span data-i18n="top">Top</span><span data-i18n="bottom">Bottom</span></div>
+              <p class="fhint" data-i18n="framingHint">Keep the face near the centre so it stays clear in the words.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 Words -->
+        <section class="section" aria-labelledby="hWords">
+          <h2 id="hWords">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            <span data-i18n="wordsTitle">2 · The words</span>
+          </h2>
+          <p class="sub" id="wordsSub"></p>
+          <div class="field">
+            <label id="modeLabel" data-i18n="modeLabel">Word source</label>
+            <div class="segmented mode-seg" role="group" aria-labelledby="modeLabel">
+              <button type="button" id="modeLangs" aria-pressed="true"><span data-i18n="modeLangs">“I love you” · many languages</span></button>
+              <button type="button" id="modeCustom" aria-pressed="false"><span data-i18n="modeCustom">My own message</span></button>
+            </div>
+          </div>
+          <div class="field" id="collectionField">
+            <label for="collection" data-i18n="collection">Languages to use</label>
+            <select id="collection" style="width:100%">
+              <option value="all" data-i18n="collAll">All languages</option>
+              <option value="india" data-i18n="collIndia">Indian languages</option>
+              <option value="europe" data-i18n="collEurope">European languages</option>
+              <option value="asia" data-i18n="collAsia">Asian languages</option>
+              <option value="mea" data-i18n="collMea">Middle East &amp; Africa</option>
+            </select>
+          </div>
+          <div class="field hidden" id="messageField">
+            <label for="message" data-i18n="messageLabel">Your message</label>
+            <input type="text" id="message" maxlength="60" data-i18n-ph="messagePh" placeholder="e.g. I love you forever" autocomplete="off" />
+            <p class="fhint" data-i18n="messageHint">Your words will repeat to build the whole picture. Add a name to make it personal.</p>
+          </div>
+          <div class="field">
+            <label for="dedication" data-i18n="dedication">Dedication under the picture (optional)</label>
+            <input type="text" id="dedication" maxlength="48" data-i18n-ph="dedicationPh" placeholder="e.g. For someone special" autocomplete="off" />
+          </div>
+        </section>
+
+        <!-- 3 Style -->
+        <section class="section" aria-labelledby="hStyle">
+          <h2 id="hStyle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span data-i18n="styleTitle">3 · Look &amp; detail</span>
+          </h2>
+          <p class="sub" data-i18n="styleSub">Pick a colour style, then fine-tune how small the words are.</p>
+          <div class="styles" role="group" aria-label="Colour style">
+            <button type="button" class="stylebtn" data-style="photo" aria-pressed="true">
+              <span class="swatch" style="background:#fdf3ee;color:#b91c3f">I love you · प्यार</span>
+              <span class="sname" data-i18n="stylePhoto">Photo colours</span>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </button>
+            <button type="button" class="stylebtn" data-style="rose" aria-pressed="false">
+              <span class="swatch" style="background:#fdeef2;color:#8f1230">Te amo · Amour</span>
+              <span class="sname" data-i18n="styleRose">Rose ink</span>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </button>
+            <button type="button" class="stylebtn" data-style="gold" aria-pressed="false">
+              <span class="swatch" style="background:#191210;color:#e8c97e">أحبك · Ti amo</span>
+              <span class="sname" data-i18n="styleGold">Midnight gold</span>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </button>
+            <button type="button" class="stylebtn" data-style="ink" aria-pressed="false">
+              <span class="swatch" style="background:#ffffff;color:#1c1c1c">사랑해 · Love</span>
+              <span class="sname" data-i18n="styleInk">Classic ink</span>
+              <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </button>
+          </div>
+          <div class="field">
+            <label for="detail" data-i18n="detail">Word size &amp; detail</label>
+            <input type="range" id="detail" min="0" max="100" step="1" value="55" />
+            <div class="range-row"><span data-i18n="bigWords">Bigger words</span><b id="detailVal"></b><span data-i18n="fineDetail">Finer detail</span></div>
+            <p class="fhint" data-i18n="detailHint">Finer detail makes the face clearer from far away. Bigger words are easier to read up close.</p>
+          </div>
+          <div class="field">
+            <label for="contrast" data-i18n="contrast">Contrast</label>
+            <input type="range" id="contrast" min="0" max="100" step="1" value="55" />
+            <div class="range-row"><span data-i18n="soft">Soft</span><span data-i18n="strong">Strong</span></div>
+          </div>
+          <div class="switchrow">
+            <div>
+              <div class="slabel" data-i18n="signature">Signature</div>
+              <div class="shint" data-i18n="signatureHint">Small “Jazz Love Mosaic” line under the picture.</div>
+            </div>
+            <button type="button" class="switch" id="signatureSwitch" role="switch" aria-checked="true" aria-label="Signature">
+              <span class="track"></span><span class="thumb"></span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer data-i18n="footer">Made with Jazz Love Mosaic · Your photo never leaves your device.</footer>
+</div>
+<script>
+"use strict";
+/* ---------- "I love you" in many languages (region tags for collections) ---------- */
+var PHRASES = [
+  {t:"I love you", r:"europe"},
+  {t:"मुझे तुमसे प्यार है", r:"india"},
+  {t:"माझं तुझ्यावर प्रेम आहे", r:"india"},
+  {t:"আমি তোমাকে ভালোবাসি", r:"india"},
+  {t:"நான் உன்னை காதலிக்கிறேன்", r:"india"},
+  {t:"నేను నిన్ను ప్రేమిస్తున్నాను", r:"india"},
+  {t:"ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", r:"india"},
+  {t:"ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", r:"india"},
+  {t:"ਮੈਨੂੰ ਤੇਰੇ ਨਾਲ ਪਿਆਰ ਹੈ", r:"india"},
+  {t:"હું તને પ્રેમ કરું છું", r:"india"},
+  {t:"ମୁଁ ତୁମକୁ ଭଲପାଏ", r:"india"},
+  {t:"මම ඔයාට ආදරෙයි", r:"india"},
+  {t:"म तिमीलाई माया गर्छु", r:"india"},
+  {t:"مجھے تم سے محبت ہے", r:"mea"},
+  {t:"أحبك", r:"mea"},
+  {t:"دوستت دارم", r:"mea"},
+  {t:"زه تا سره مینه لرم", r:"mea"},
+  {t:"Seni seviyorum", r:"mea"},
+  {t:"אני אוהב אותך", r:"mea"},
+  {t:"Nakupenda", r:"mea"},
+  {t:"እወድሻለሁ", r:"mea"},
+  {t:"Mo nifẹ rẹ", r:"mea"},
+  {t:"Te amo", r:"europe"},
+  {t:"Je t'aime", r:"europe"},
+  {t:"Ti amo", r:"europe"},
+  {t:"Eu te amo", r:"europe"},
+  {t:"Ich liebe dich", r:"europe"},
+  {t:"Ik hou van je", r:"europe"},
+  {t:"Я тебя люблю", r:"europe"},
+  {t:"Я тебе кохаю", r:"europe"},
+  {t:"Kocham cię", r:"europe"},
+  {t:"Σ' αγαπώ", r:"europe"},
+  {t:"Jag älskar dig", r:"europe"},
+  {t:"Jeg elsker deg", r:"europe"},
+  {t:"Rakastan sinua", r:"europe"},
+  {t:"Miluji tě", r:"europe"},
+  {t:"Szeretlek", r:"europe"},
+  {t:"Te iubesc", r:"europe"},
+  {t:"Обичам те", r:"europe"},
+  {t:"Волим те", r:"europe"},
+  {t:"Volim te", r:"europe"},
+  {t:"愛してる", r:"asia"},
+  {t:"사랑해", r:"asia"},
+  {t:"我爱你", r:"asia"},
+  {t:"ฉันรักคุณ", r:"asia"},
+  {t:"Tôi yêu bạn", r:"asia"},
+  {t:"Aku cinta kamu", r:"asia"},
+  {t:"Saya cinta awak", r:"asia"},
+  {t:"Mahal kita", r:"asia"},
+  {t:"Би чамд хайртай", r:"asia"},
+  {t:"ချစ်တယ်", r:"asia"},
+  {t:"ខ្ញុំស្រឡាញ់អ្នក", r:"asia"}
+];
+
+/* ---------- UI translations (English is the default; picker never auto-switches) ---------- */
+var I18N = {
+en:{step1:"Add photo",step2:"Choose words",step3:"Download",language:"Language",theme:"Theme",dark:"Dark",system:"System",day:"Day",
+headline:'Your photo, written in <em>love.</em>',
+lede:'Add a photo and watch it reappear in thousands of tiny <strong>“I love you”</strong> words, in many languages. Zoom in to read the words — zoom out to see the face.',
+demoBadge:"Demo heart — add your photo",zoom:"Zoom",playZoom:"Play zoom-out",resetView:"Reset view",
+dragHint:"Tip: zoom in, then drag the picture to look around and read the words.",
+downloadPng:"Download picture (PNG)",downloadVideo:"Zoom video",
+photoTitle:"1 · Your photo",photoSub:"A clear face photo works best. You can also drop the photo onto the picture.",
+photoReady:"Photo ready — mosaic updated.",replacePhoto:"Use a different photo",removePhoto:"Remove photo",
+addPhoto:"Tap to add your photo",addPhotoSub:"JPG or PNG from your phone or computer",
+privacy:"<strong>Private by design:</strong> your photo is processed only in this browser, on your device. Nothing is uploaded anywhere.",
+photoZoom:"Photo zoom (crop closer)",fullPhoto:"Full photo",closer:"Closer",photoY:"Move photo up / down",top:"Top",bottom:"Bottom",
+framingHint:"Keep the face near the centre so it stays clear in the words.",
+wordsTitle:"2 · The words",modeLabel:"Word source",modeLangs:"“I love you” · many languages",modeCustom:"My own message",
+collection:"Languages to use",collAll:"All languages",collIndia:"Indian languages",collEurope:"European languages",collAsia:"Asian languages",collMea:"Middle East & Africa",
+messageLabel:"Your message",messagePh:"e.g. I love you forever",messageHint:"Your words will repeat to build the whole picture. Add a name to make it personal.",
+dedication:"Dedication under the picture (optional)",dedicationPh:"e.g. For someone special",
+styleTitle:"3 · Look & detail",styleSub:"Pick a colour style, then fine-tune how small the words are.",
+stylePhoto:"Photo colours",styleRose:"Rose ink",styleGold:"Midnight gold",styleInk:"Classic ink",
+detail:"Word size & detail",bigWords:"Bigger words",fineDetail:"Finer detail",
+detailHint:"Finer detail makes the face clearer from far away. Bigger words are easier to read up close.",
+contrast:"Contrast",soft:"Soft",strong:"Strong",signature:"Signature",signatureHint:"Small “Jazz Love Mosaic” line under the picture.",
+footer:"Made with Jazz Love Mosaic · Your photo never leaves your device.",
+wordsSubLangs:"The picture is built from “I love you” in {n} languages, repeated thousands of times.",
+wordsSubCustom:"The picture is built only from your own words, repeated thousands of times.",
+detailFine:"Fine",detailBalanced:"Balanced",detailBold:"Bold",
+errType:"That file is not a photo. Please choose a JPG or PNG image.",
+errDecode:"This photo could not be opened here. Try a JPG or PNG, or take a screenshot of the photo and add that.",
+ready:"Your mosaic is ready. Zoom in to read the words, or download it below.",
+downloaded:"Picture downloaded. Send it to someone you love.",
+videoReady:"Zoom video downloaded.",
+recording:"Recording your zoom video… keep this page open.",
+videoUnsupported:"Zoom video is not supported in this browser. The PNG picture download still works.",
+removed:"Photo removed. The demo heart is back — add a photo any time."},
+hi:{step1:"फोटो डालें",step2:"शब्द चुनें",step3:"डाउनलोड",language:"भाषा",theme:"थीम",dark:"डार्क",system:"सिस्टम",day:"दिन",
+headline:'आपकी फोटो, <em>प्यार</em> के शब्दों में।',
+lede:'फोटो डालिए और देखिए — वही फोटो हज़ारों छोटे <strong>“I love you”</strong> शब्दों से बन जाएगी, कई भाषाओं में। पास से शब्द पढ़ें, दूर से चेहरा देखें।',
+demoBadge:"डेमो दिल — अपनी फोटो डालें",zoom:"ज़ूम",playZoom:"ज़ूम-आउट चलाएँ",resetView:"व्यू रीसेट",
+dragHint:"टिप: ज़ूम करके तस्वीर को खींचें और शब्द पढ़ें।",
+downloadPng:"तस्वीर डाउनलोड करें (PNG)",downloadVideo:"ज़ूम वीडियो",
+photoTitle:"1 · आपकी फोटो",photoSub:"साफ़ चेहरे वाली फोटो सबसे अच्छी रहेगी। फोटो को तस्वीर पर छोड़ भी सकते हैं।",
+photoReady:"फोटो तैयार — मोज़ेक बन गया।",replacePhoto:"दूसरी फोटो लें",removePhoto:"फोटो हटाएँ",
+addPhoto:"अपनी फोटो डालने के लिए टैप करें",addPhotoSub:"फ़ोन या कंप्यूटर से JPG या PNG",
+privacy:"<strong>पूरी प्राइवेसी:</strong> आपकी फोटो सिर्फ़ इसी ब्राउज़र में, आपके डिवाइस पर बनती है। कहीं अपलोड नहीं होती।",
+photoZoom:"फोटो ज़ूम (पास से काटें)",fullPhoto:"पूरी फोटो",closer:"पास से",photoY:"फोटो ऊपर / नीचे करें",top:"ऊपर",bottom:"नीचे",
+framingHint:"चेहरा बीच में रखें ताकि शब्दों में साफ़ दिखे।",
+wordsTitle:"2 · शब्द",modeLabel:"शब्द कहाँ से आएँ",modeLangs:"“I love you” · कई भाषाएँ",modeCustom:"मेरा अपना संदेश",
+collection:"कौन-सी भाषाएँ",collAll:"सभी भाषाएँ",collIndia:"भारतीय भाषाएँ",collEurope:"यूरोपीय भाषाएँ",collAsia:"एशियाई भाषाएँ",collMea:"मध्य पूर्व और अफ्रीका",
+messageLabel:"आपका संदेश",messagePh:"जैसे: मैं तुमसे प्यार करता हूँ",messageHint:"आपके शब्द बार-बार दोहराकर पूरी तस्वीर बनाएँगे। नाम जोड़कर इसे ख़ास बनाएँ।",
+dedication:"तस्वीर के नीचे समर्पण (वैकल्पिक)",dedicationPh:"जैसे: किसी ख़ास के लिए",
+styleTitle:"3 · लुक और डिटेल",styleSub:"रंग चुनें, फिर शब्दों का आकार ठीक करें।",
+stylePhoto:"फोटो के रंग",styleRose:"गुलाबी स्याही",styleGold:"आधी रात का सोना",styleInk:"क्लासिक स्याही",
+detail:"शब्द का आकार और डिटेल",bigWords:"बड़े शब्द",fineDetail:"बारीक डिटेल",
+detailHint:"बारीक डिटेल से दूर से चेहरा साफ़ दिखता है। बड़े शब्द पास से पढ़ने में आसान हैं।",
+contrast:"कॉन्ट्रास्ट",soft:"हल्का",strong:"तेज़",signature:"सिग्नेचर",signatureHint:"तस्वीर के नीचे छोटी “Jazz Love Mosaic” लाइन।",
+footer:"Jazz Love Mosaic से बनाया · आपकी फोटो आपके डिवाइस से बाहर नहीं जाती।",
+wordsSubLangs:"यह तस्वीर {n} भाषाओं में “I love you” से बनी है, हज़ारों बार दोहराकर।",
+wordsSubCustom:"यह तस्वीर सिर्फ़ आपके अपने शब्दों से बनी है, हज़ारों बार दोहराकर।",
+detailFine:"बारीक",detailBalanced:"संतुलित",detailBold:"बड़े",
+errType:"यह फाइल फोटो नहीं है। कृपया JPG या PNG चुनें।",
+errDecode:"यह फोटो यहाँ नहीं खुल पाई। JPG या PNG आज़माएँ, या फोटो का स्क्रीनशॉट लेकर डालें।",
+ready:"आपका मोज़ेक तैयार है। ज़ूम करके शब्द पढ़ें या नीचे से डाउनलोड करें।",
+downloaded:"तस्वीर डाउनलोड हो गई। किसी प्यारे को भेजिए।",
+videoReady:"ज़ूम वीडियो डाउनलोड हो गया।",
+recording:"ज़ूम वीडियो बन रहा है… यह पेज खुला रखें।",
+videoUnsupported:"इस ब्राउज़र में ज़ूम वीडियो नहीं चलता। PNG डाउनलोड फिर भी काम करेगा।",
+removed:"फोटो हट गई। डेमो दिल वापस आ गया — कभी भी फोटो डालें।"},
+mr:{step1:"फोटो टाका",step2:"शब्द निवडा",step3:"डाउनलोड",language:"भाषा",theme:"थीम",dark:"डार्क",system:"सिस्टम",day:"दिवस",
+headline:'तुमचा फोटो, <em>प्रेमाच्या</em> शब्दांत.',
+lede:'फोटो टाका आणि पहा — तोच फोटो हजारो लहान <strong>“I love you”</strong> शब्दांनी बनेल, अनेक भाषांत. जवळून शब्द वाचा, लांबून चेहरा पहा.',
+demoBadge:"डेमो हृदय — तुमचा फोटो टाका",zoom:"झूम",playZoom:"झूम-आउट चालवा",resetView:"व्ह्यू रीसेट",
+dragHint:"टिप: झूम करून चित्र ओढा आणि शब्द वाचा.",
+downloadPng:"चित्र डाउनलोड करा (PNG)",downloadVideo:"झूम व्हिडिओ",
+photoTitle:"1 · तुमचा फोटो",photoSub:"स्पष्ट चेहऱ्याचा फोटो सर्वात चांगला. फोटो चित्रावर सोडूही शकता.",
+photoReady:"फोटो तयार — मोज़ेक बनला.",replacePhoto:"दुसरा फोटो घ्या",removePhoto:"फोटो काढा",
+addPhoto:"तुमचा फोटो टाकण्यासाठी टॅप करा",addPhotoSub:"फोन किंवा संगणकावरून JPG किंवा PNG",
+privacy:"<strong>पूर्ण प्रायव्हसी:</strong> तुमचा फोटो फक्त याच ब्राउझरमध्ये, तुमच्या डिव्हाइसवर बनतो. कुठेही अपलोड होत नाही.",
+photoZoom:"फोटो झूम (जवळून कापा)",fullPhoto:"पूर्ण फोटो",closer:"जवळून",photoY:"फोटो वर / खाली करा",top:"वर",bottom:"खाली",
+framingHint:"चेहरा मध्यभागी ठेवा म्हणजे शब्दांत स्पष्ट दिसेल.",
+wordsTitle:"2 · शब्द",modeLabel:"शब्द कुठून",modeLangs:"“I love you” · अनेक भाषा",modeCustom:"माझा स्वतःचा संदेश",
+collection:"कोणत्या भाषा",collAll:"सर्व भाषा",collIndia:"भारतीय भाषा",collEurope:"युरोपीय भाषा",collAsia:"आशियाई भाषा",collMea:"मध्य पूर्व व आफ्रिका",
+messageLabel:"तुमचा संदेश",messagePh:"उदा. माझं तुझ्यावर प्रेम आहे",messageHint:"तुमचे शब्द पुन्हा पुन्हा येऊन संपूर्ण चित्र बनवतील. नाव घालून खास करा.",
+dedication:"चित्राखाली अर्पण (ऐच्छिक)",dedicationPh:"उदा. कुणा खाससाठी",
+styleTitle:"3 · लुक आणि तपशील",styleSub:"रंग निवडा, मग शब्दांचा आकार ठीक करा.",
+stylePhoto:"फोटोचे रंग",styleRose:"गुलाबी शाई",styleGold:"मध्यरात्रीचे सोने",styleInk:"क्लासिक शाई",
+detail:"शब्दांचा आकार व तपशील",bigWords:"मोठे शब्द",fineDetail:"बारीक तपशील",
+detailHint:"बारीक तपशिलाने लांबून चेहरा स्पष्ट दिसतो. मोठे शब्द जवळून वाचायला सोपे.",
+contrast:"कॉन्ट्रास्ट",soft:"मऊ",strong:"तीव्र",signature:"स्वाक्षरी",signatureHint:"चित्राखाली छोटी “Jazz Love Mosaic” ओळ.",
+footer:"Jazz Love Mosaic ने बनवले · तुमचा फोटो तुमच्या डिव्हाइसबाहेर जात नाही.",
+wordsSubLangs:"हे चित्र {n} भाषांतील “I love you” ने बनले आहे, हजारो वेळा पुनरावृत्ती करून.",
+wordsSubCustom:"हे चित्र फक्त तुमच्या स्वतःच्या शब्दांनी बनले आहे, हजारो वेळा पुनरावृत्ती करून.",
+detailFine:"बारीक",detailBalanced:"संतुलित",detailBold:"मोठे",
+errType:"ही फाइल फोटो नाही. कृपया JPG किंवा PNG निवडा.",
+errDecode:"हा फोटो इथे उघडला नाही. JPG किंवा PNG वापरून पहा, किंवा फोटोचा स्क्रीनशॉट घेऊन टाका.",
+ready:"तुमचा मोज़ेक तयार आहे. झूम करून शब्द वाचा किंवा खालून डाउनलोड करा.",
+downloaded:"चित्र डाउनलोड झाले. कुणा प्रिय व्यक्तीला पाठवा.",
+videoReady:"झूम व्हिडिओ डाउनलोड झाला.",
+recording:"झूम व्हिडिओ बनत आहे… हे पान उघडे ठेवा.",
+videoUnsupported:"या ब्राउझरमध्ये झूम व्हिडिओ चालत नाही. PNG डाउनलोड तरीही काम करेल.",
+removed:"फोटो काढला. डेमो हृदय परत आले — कधीही फोटो टाका."},
+bn:{step1:"ছবি দিন",step2:"শব্দ বাছুন",step3:"ডাউনলোড",language:"ভাষা",theme:"থিম",dark:"ডার্ক",system:"সিস্টেম",day:"দিন",
+headline:'আপনার ছবি, <em>ভালোবাসার</em> শব্দে।',
+lede:'ছবি দিন আর দেখুন — সেই ছবিই হাজারো ছোট <strong>“I love you”</strong> শব্দে তৈরি হবে, অনেক ভাষায়। কাছে শব্দ পড়ুন, দূরে মুখ দেখুন।',
+demoBadge:"ডেমো হৃদয় — আপনার ছবি দিন",zoom:"জুম",playZoom:"জুম-আউট চালান",resetView:"ভিউ রিসেট",
+dragHint:"টিপ: জুম করে ছবিটি টেনে শব্দ পড়ুন।",
+downloadPng:"ছবি ডাউনলোড করুন (PNG)",downloadVideo:"জুম ভিডিও",
+photoTitle:"1 · আপনার ছবি",photoSub:"স্পষ্ট মুখের ছবি সবচেয়ে ভালো। ছবিটি ছবির উপর ছেড়েও দিতে পারেন।",
+photoReady:"ছবি তৈরি — মোজাইক হয়ে গেছে।",replacePhoto:"অন্য ছবি নিন",removePhoto:"ছবি সরান",
+addPhoto:"আপনার ছবি দিতে ট্যাপ করুন",addPhotoSub:"ফোন বা কম্পিউটার থেকে JPG বা PNG",
+privacy:"<strong>সম্পূর্ণ গোপনীয়তা:</strong> আপনার ছবি শুধু এই ব্রাউজারেই, আপনার ডিভাইসে তৈরি হয়। কোথাও আপলোড হয় না।",
+photoZoom:"ছবি জুম (কাছে কাটুন)",fullPhoto:"পুরো ছবি",closer:"কাছে",photoY:"ছবি উপরে / নিচে করুন",top:"উপরে",bottom:"নিচে",
+framingHint:"মুখ মাঝখানে রাখুন যাতে শব্দে স্পষ্ট দেখায়।",
+wordsTitle:"2 · শব্দ",modeLabel:"শব্দের উৎস",modeLangs:"“I love you” · অনেক ভাষা",modeCustom:"আমার নিজের বার্তা",
+collection:"কোন ভাষা",collAll:"সব ভাষা",collIndia:"ভারতীয় ভাষা",collEurope:"ইউরোপীয় ভাষা",collAsia:"এশীয় ভাষা",collMea:"মধ্যপ্রাচ্য ও আফ্রিকা",
+messageLabel:"আপনার বার্তা",messagePh:"যেমন: আমি তোমাকে ভালোবাসি",messageHint:"আপনার শব্দ বারবার এসে পুরো ছবি তৈরি করবে। নাম যোগ করে বিশেষ করুন।",
+dedication:"ছবির নিচে উৎসর্গ (ঐচ্ছিক)",dedicationPh:"যেমন: কারো বিশেষের জন্য",
+styleTitle:"3 · রূপ ও বিবরণ",styleSub:"রঙ বাছুন, তারপর শব্দের আকার ঠিক করুন।",
+stylePhoto:"ছবির রঙ",styleRose:"গোলাপি কালি",styleGold:"মধ্যরাতের সোনা",styleInk:"ক্লাসিক কালি",
+detail:"শব্দের আকার ও বিবরণ",bigWords:"বড় শব্দ",fineDetail:"সূক্ষ্ম বিবরণ",
+detailHint:"সূক্ষ্ম বিবরণে দূর থেকে মুখ স্পষ্ট দেখায়। বড় শব্দ কাছে পড়তে সহজ।",
+contrast:"কনট্রাস্ট",soft:"নরম",strong:"শক্ত",signature:"স্বাক্ষর",signatureHint:"ছবির নিচে ছোট “Jazz Love Mosaic” লাইন।",
+footer:"Jazz Love Mosaic দিয়ে তৈরি · আপনার ছবি আপনার ডিভাইস ছেড়ে যায় না।",
+wordsSubLangs:"এই ছবি {n} ভাষায় “I love you” দিয়ে তৈরি, হাজার বার পুনরাবৃত্তি করে।",
+wordsSubCustom:"এই ছবি শুধু আপনার নিজের শব্দে তৈরি, হাজার বার পুনরাবৃত্তি করে।",
+detailFine:"সূক্ষ্ম",detailBalanced:"ভারসাম্য",detailBold:"বড়",
+errType:"এই ফাইলটি ছবি নয়। অনুগ্রহ করে JPG বা PNG বাছুন।",
+errDecode:"এই ছবিটি এখানে খোলা যায়নি। JPG বা PNG চেষ্টা করুন, বা ছবির স্ক্রিনশট নিয়ে দিন।",
+ready:"আপনার মোজাইক তৈরি। জুম করে শব্দ পড়ুন বা নিচ থেকে ডাউনলোড করুন।",
+downloaded:"ছবি ডাউনলোড হয়েছে। প্রিয় কাউকে পাঠান।",
+videoReady:"জুম ভিডিও ডাউনলোড হয়েছে।",
+recording:"জুম ভিডিও তৈরি হচ্ছে… এই পেজ খোলা রাখুন।",
+videoUnsupported:"এই ব্রাউজারে জুম ভিডিও চলে না। PNG ডাউনলোড তবু কাজ করবে।",
+removed:"ছবি সরানো হয়েছে। ডেমো হৃদয় ফিরে এসেছে — যেকোনো সময় ছবি দিন।"},
+ur:{step1:"تصویر ڈالیں",step2:"الفاظ چنیں",step3:"ڈاؤن لوڈ",language:"زبان",theme:"تھیم",dark:"ڈارک",system:"سسٹم",day:"دن",
+headline:'آپ کی تصویر، <em>محبت</em> کے الفاظ میں۔',
+lede:'تصویر ڈالیں اور دیکھیں — وہی تصویر ہزاروں چھوٹے <strong>“I love you”</strong> الفاظ سے بنے گی، کئی زبانوں میں۔ قریب سے الفاظ پڑھیں، دور سے چہرہ دیکھیں۔',
+demoBadge:"ڈیمو دل — اپنی تصویر ڈالیں",zoom:"زوم",playZoom:"زوم آؤٹ چلائیں",resetView:"ویو ری سیٹ",
+dragHint:"ٹپ: زوم کر کے تصویر کھینچیں اور الفاظ پڑھیں۔",
+downloadPng:"تصویر ڈاؤن لوڈ کریں (PNG)",downloadVideo:"زوم ویڈیو",
+photoTitle:"1 · آپ کی تصویر",photoSub:"صاف چہرے والی تصویر بہترین رہے گی۔ تصویر کو تصویر پر چھوڑ بھی سکتے ہیں۔",
+photoReady:"تصویر تیار — موزیک بن گیا۔",replacePhoto:"دوسری تصویر لیں",removePhoto:"تصویر ہٹائیں",
+addPhoto:"اپنی تصویر ڈالنے کے لیے ٹیپ کریں",addPhotoSub:"فون یا کمپیوٹر سے JPG یا PNG",
+privacy:"<strong>مکمل پرائیویسی:</strong> آپ کی تصویر صرف اسی براؤزر میں، آپ کے ڈیوائس پر بنتی ہے۔ کہیں اپ لوڈ نہیں ہوتی۔",
+photoZoom:"تصویر زوم (قریب سے کاٹیں)",fullPhoto:"پوری تصویر",closer:"قریب سے",photoY:"تصویر اوپر / نیچے کریں",top:"اوپر",bottom:"نیچے",
+framingHint:"چہرہ درمیان میں رکھیں تاکہ الفاظ میں صاف دکھے۔",
+wordsTitle:"2 · الفاظ",modeLabel:"الفاظ کہاں سے",modeLangs:"“I love you” · کئی زبانیں",modeCustom:"میرا اپنا پیغام",
+collection:"کون سی زبانیں",collAll:"تمام زبانیں",collIndia:"بھارتی زبانیں",collEurope:"یورپی زبانیں",collAsia:"ایشیائی زبانیں",collMea:"مشرق وسطیٰ و افریقہ",
+messageLabel:"آپ کا پیغام",messagePh:"مثلاً: مجھے تم سے محبت ہے",messageHint:"آپ کے الفاظ بار بار آ کر پوری تصویر بنائیں گے۔ نام شامل کر کے خاص بنائیں۔",
+dedication:"تصویر کے نیچے انتساب (اختیاری)",dedicationPh:"مثلاً: کسی خاص کے لیے",
+styleTitle:"3 · انداز اور تفصیل",styleSub:"رنگ چنیں، پھر الفاظ کا سائز ٹھیک کریں۔",
+stylePhoto:"تصویر کے رنگ",styleRose:"گلابی سیاہی",styleGold:"آدھی رات کا سونا",styleInk:"کلاسک سیاہی",
+detail:"الفاظ کا سائز و تفصیل",bigWords:"بڑے الفاظ",fineDetail:"باریک تفصیل",
+detailHint:"باریک تفصیل سے دور سے چہرہ صاف دکھتا ہے۔ بڑے الفاظ قریب سے پڑھنے میں آسان ہیں۔",
+contrast:"کنٹراسٹ",soft:"ہلکا",strong:"تیز",signature:"دستخط",signatureHint:"تصویر کے نیچے چھوٹی “Jazz Love Mosaic” لائن۔",
+footer:"Jazz Love Mosaic سے بنایا · آپ کی تصویر آپ کے ڈیوائس سے باہر نہیں جاتی۔",
+wordsSubLangs:"یہ تصویر {n} زبانوں میں “I love you” سے بنی ہے، ہزاروں بار دہرائی گئی۔",
+wordsSubCustom:"یہ تصویر صرف آپ کے اپنے الفاظ سے بنی ہے، ہزاروں بار دہرائی گئی۔",
+detailFine:"باریک",detailBalanced:"متوازن",detailBold:"بڑے",
+errType:"یہ فائل تصویر نہیں ہے۔ براہ کرم JPG یا PNG چنیں۔",
+errDecode:"یہ تصویر یہاں نہیں کھل سکی۔ JPG یا PNG آزمائیں، یا تصویر کا اسکرین شاٹ لے کر ڈالیں۔",
+ready:"آپ کا موزیک تیار ہے۔ زوم کر کے الفاظ پڑھیں یا نیچے سے ڈاؤن لوڈ کریں۔",
+downloaded:"تصویر ڈاؤن لوڈ ہو گئی۔ کسی پیارے کو بھیجیں۔",
+videoReady:"زوم ویڈیو ڈاؤن لوڈ ہو گئی۔",
+recording:"زوم ویڈیو بن رہی ہے… یہ صفحہ کھلا رکھیں۔",
+videoUnsupported:"اس براؤزر میں زوم ویڈیو نہیں چلتی۔ PNG ڈاؤن لوڈ پھر بھی کام کرے گا۔",
+removed:"تصویر ہٹ گئی۔ ڈیمو دل واپس آ گیا — کبھی بھی تصویر ڈالیں۔"},
+ar:{step1:"أضف صورة",step2:"اختر الكلمات",step3:"تنزيل",language:"اللغة",theme:"المظهر",dark:"داكن",system:"النظام",day:"نهاري",
+headline:'صورتك، مكتوبة بـ<em>الحب.</em>',
+lede:'أضف صورة وشاهدها تظهر من جديد بآلاف كلمات <strong>“I love you”</strong> الصغيرة، بلغات كثيرة. قرّب لتقرأ الكلمات — وبعّد لترى الوجه.',
+demoBadge:"قلب تجريبي — أضف صورتك",zoom:"تكبير",playZoom:"تشغيل التصغير",resetView:"إعادة العرض",
+dragHint:"نصيحة: كبّر ثم اسحب الصورة لتنظر حولك وتقرأ الكلمات.",
+downloadPng:"تنزيل الصورة (PNG)",downloadVideo:"فيديو التكبير",
+photoTitle:"1 · صورتك",photoSub:"صورة وجه واضحة هي الأفضل. يمكنك أيضًا إفلات الصورة فوق اللوحة.",
+photoReady:"الصورة جاهزة — تم تحديث الفسيفساء.",replacePhoto:"استخدم صورة أخرى",removePhoto:"إزالة الصورة",
+addPhoto:"اضغط لإضافة صورتك",addPhotoSub:"JPG أو PNG من هاتفك أو حاسوبك",
+privacy:"<strong>خصوصية كاملة:</strong> تُعالج صورتك في هذا المتصفح فقط، على جهازك. لا تُرفع إلى أي مكان.",
+photoZoom:"تكبير الصورة (قص أقرب)",fullPhoto:"الصورة كاملة",closer:"أقرب",photoY:"حرّك الصورة لأعلى / لأسفل",top:"أعلى",bottom:"أسفل",
+framingHint:"أبقِ الوجه قرب المنتصف ليبقى واضحًا في الكلمات.",
+wordsTitle:"2 · الكلمات",modeLabel:"مصدر الكلمات",modeLangs:"“I love you” · لغات كثيرة",modeCustom:"رسالتي الخاصة",
+collection:"اللغات المستخدمة",collAll:"كل اللغات",collIndia:"اللغات الهندية",collEurope:"اللغات الأوروبية",collAsia:"اللغات الآسيوية",collMea:"الشرق الأوسط وأفريقيا",
+messageLabel:"رسالتك",messagePh:"مثال: أحبك إلى الأبد",messageHint:"ستتكرر كلماتك لتبني الصورة كاملة. أضف اسمًا لتجعلها شخصية.",
+dedication:"إهداء تحت الصورة (اختياري)",dedicationPh:"مثال: لشخص مميز",
+styleTitle:"3 · المظهر والتفاصيل",styleSub:"اختر أسلوب الألوان، ثم اضبط حجم الكلمات.",
+stylePhoto:"ألوان الصورة",styleRose:"حبر وردي",styleGold:"ذهب منتصف الليل",styleInk:"حبر كلاسيكي",
+detail:"حجم الكلمات والتفاصيل",bigWords:"كلمات أكبر",fineDetail:"تفاصيل أدق",
+detailHint:"التفاصيل الأدق تجعل الوجه أوضح من بعيد. الكلمات الأكبر أسهل للقراءة عن قرب.",
+contrast:"التباين",soft:"ناعم",strong:"قوي",signature:"التوقيع",signatureHint:"سطر صغير “Jazz Love Mosaic” تحت الصورة.",
+footer:"صُنع بـ Jazz Love Mosaic · صورتك لا تغادر جهازك أبدًا.",
+wordsSubLangs:"هذه الصورة مبنية من “I love you” بـ {n} لغة، مكررة آلاف المرات.",
+wordsSubCustom:"هذه الصورة مبنية من كلماتك وحدها، مكررة آلاف المرات.",
+detailFine:"دقيق",detailBalanced:"متوازن",detailBold:"كبير",
+errType:"هذا الملف ليس صورة. اختر صورة JPG أو PNG.",
+errDecode:"تعذّر فتح هذه الصورة هنا. جرّب JPG أو PNG، أو التقط لقطة شاشة للصورة وأضفها.",
+ready:"فسيفساؤك جاهزة. كبّر لتقرأ الكلمات أو نزّلها من الأسفل.",
+downloaded:"تم تنزيل الصورة. أرسلها لمن تحب.",
+videoReady:"تم تنزيل فيديو التكبير.",
+recording:"جارٍ تسجيل فيديو التكبير… أبقِ هذه الصفحة مفتوحة.",
+videoUnsupported:"فيديو التكبير غير مدعوم في هذا المتصفح. تنزيل PNG ما زال يعمل.",
+removed:"أُزيلت الصورة. عاد القلب التجريبي — أضف صورة في أي وقت."},
+es:{step1:"Añade foto",step2:"Elige palabras",step3:"Descargar",language:"Idioma",theme:"Tema",dark:"Oscuro",system:"Sistema",day:"Día",
+headline:'Tu foto, escrita con <em>amor.</em>',
+lede:'Añade una foto y mírala reaparecer en miles de pequeñas palabras <strong>“I love you”</strong>, en muchos idiomas. Acerca para leer las palabras — aleja para ver el rostro.',
+demoBadge:"Corazón de ejemplo — añade tu foto",zoom:"Zoom",playZoom:"Reproducir alejamiento",resetView:"Restablecer vista",
+dragHint:"Consejo: acerca y arrastra la imagen para mirar y leer las palabras.",
+downloadPng:"Descargar imagen (PNG)",downloadVideo:"Video con zoom",
+photoTitle:"1 · Tu foto",photoSub:"Una foto de rostro clara funciona mejor. También puedes soltar la foto sobre la imagen.",
+photoReady:"Foto lista — mosaico actualizado.",replacePhoto:"Usar otra foto",removePhoto:"Quitar foto",
+addPhoto:"Toca para añadir tu foto",addPhotoSub:"JPG o PNG desde tu teléfono u ordenador",
+privacy:"<strong>Privado por diseño:</strong> tu foto se procesa solo en este navegador, en tu dispositivo. No se sube a ningún sitio.",
+photoZoom:"Zoom de foto (recorte cercano)",fullPhoto:"Foto completa",closer:"Más cerca",photoY:"Mover foto arriba / abajo",top:"Arriba",bottom:"Abajo",
+framingHint:"Mantén el rostro cerca del centro para que se vea claro en las palabras.",
+wordsTitle:"2 · Las palabras",modeLabel:"Origen de palabras",modeLangs:"“I love you” · muchos idiomas",modeCustom:"Mi propio mensaje",
+collection:"Idiomas a usar",collAll:"Todos los idiomas",collIndia:"Idiomas de la India",collEurope:"Idiomas europeos",collAsia:"Idiomas asiáticos",collMea:"Oriente Medio y África",
+messageLabel:"Tu mensaje",messagePh:"ej. Te amo para siempre",messageHint:"Tus palabras se repetirán para crear toda la imagen. Añade un nombre para hacerlo personal.",
+dedication:"Dedicatoria bajo la imagen (opcional)",dedicationPh:"ej. Para alguien especial",
+styleTitle:"3 · Estilo y detalle",styleSub:"Elige un estilo de color y ajusta el tamaño de las palabras.",
+stylePhoto:"Colores de la foto",styleRose:"Tinta rosa",styleGold:"Oro de medianoche",styleInk:"Tinta clásica",
+detail:"Tamaño y detalle",bigWords:"Palabras grandes",fineDetail:"Detalle fino",
+detailHint:"El detalle fino hace el rostro más claro de lejos. Las palabras grandes se leen mejor de cerca.",
+contrast:"Contraste",soft:"Suave",strong:"Fuerte",signature:"Firma",signatureHint:"Pequeña línea “Jazz Love Mosaic” bajo la imagen.",
+footer:"Hecho con Jazz Love Mosaic · Tu foto nunca sale de tu dispositivo.",
+wordsSubLangs:"La imagen está hecha con “I love you” en {n} idiomas, repetido miles de veces.",
+wordsSubCustom:"La imagen está hecha solo con tus palabras, repetidas miles de veces.",
+detailFine:"Fino",detailBalanced:"Equilibrado",detailBold:"Grande",
+errType:"Ese archivo no es una foto. Elige una imagen JPG o PNG.",
+errDecode:"Esta foto no se pudo abrir aquí. Prueba JPG o PNG, o haz una captura de la foto y añade esa.",
+ready:"Tu mosaico está listo. Acerca para leer las palabras o descárgalo abajo.",
+downloaded:"Imagen descargada. Envíala a alguien que amas.",
+videoReady:"Video con zoom descargado.",
+recording:"Grabando tu video con zoom… mantén esta página abierta.",
+videoUnsupported:"El video con zoom no funciona en este navegador. La descarga PNG sí funciona.",
+removed:"Foto eliminada. El corazón de ejemplo volvió — añade una foto cuando quieras."},
+fr:{step1:"Ajouter photo",step2:"Choisir mots",step3:"Télécharger",language:"Langue",theme:"Thème",dark:"Sombre",system:"Système",day:"Jour",
+headline:'Votre photo, écrite avec <em>amour.</em>',
+lede:'Ajoutez une photo et regardez-la réapparaître en milliers de petits mots <strong>“I love you”</strong>, en de nombreuses langues. Zoomez pour lire les mots — dézoomez pour voir le visage.',
+demoBadge:"Cœur de démo — ajoutez votre photo",zoom:"Zoom",playZoom:"Lire le dézoom",resetView:"Réinitialiser la vue",
+dragHint:"Astuce : zoomez, puis faites glisser l'image pour regarder et lire les mots.",
+downloadPng:"Télécharger l'image (PNG)",downloadVideo:"Vidéo zoom",
+photoTitle:"1 · Votre photo",photoSub:"Une photo de visage nette marche le mieux. Vous pouvez aussi déposer la photo sur l'image.",
+photoReady:"Photo prête — mosaïque mise à jour.",replacePhoto:"Utiliser une autre photo",removePhoto:"Retirer la photo",
+addPhoto:"Touchez pour ajouter votre photo",addPhotoSub:"JPG ou PNG depuis votre téléphone ou ordinateur",
+privacy:"<strong>Privé par conception :</strong> votre photo est traitée uniquement dans ce navigateur, sur votre appareil. Rien n'est envoyé ailleurs.",
+photoZoom:"Zoom photo (cadrage serré)",fullPhoto:"Photo entière",closer:"Plus près",photoY:"Déplacer la photo haut / bas",top:"Haut",bottom:"Bas",
+framingHint:"Gardez le visage près du centre pour qu'il reste clair dans les mots.",
+wordsTitle:"2 · Les mots",modeLabel:"Source des mots",modeLangs:"“I love you” · nombreuses langues",modeCustom:"Mon propre message",
+collection:"Langues à utiliser",collAll:"Toutes les langues",collIndia:"Langues indiennes",collEurope:"Langues européennes",collAsia:"Langues asiatiques",collMea:"Moyen-Orient et Afrique",
+messageLabel:"Votre message",messagePh:"ex. Je t'aime pour toujours",messageHint:"Vos mots se répéteront pour créer toute l'image. Ajoutez un prénom pour la personnaliser.",
+dedication:"Dédicace sous l'image (optionnel)",dedicationPh:"ex. Pour quelqu'un de spécial",
+styleTitle:"3 · Style et détail",styleSub:"Choisissez un style de couleur, puis ajustez la taille des mots.",
+stylePhoto:"Couleurs de la photo",styleRose:"Encre rose",styleGold:"Or de minuit",styleInk:"Encre classique",
+detail:"Taille et détail",bigWords:"Grands mots",fineDetail:"Détail fin",
+detailHint:"Le détail fin rend le visage plus clair de loin. Les grands mots se lisent mieux de près.",
+contrast:"Contraste",soft:"Doux",strong:"Fort",signature:"Signature",signatureHint:"Petite ligne “Jazz Love Mosaic” sous l'image.",
+footer:"Fait avec Jazz Love Mosaic · Votre photo ne quitte jamais votre appareil.",
+wordsSubLangs:"L'image est faite de “I love you” en {n} langues, répété des milliers de fois.",
+wordsSubCustom:"L'image est faite uniquement de vos mots, répétés des milliers de fois.",
+detailFine:"Fin",detailBalanced:"Équilibré",detailBold:"Grand",
+errType:"Ce fichier n'est pas une photo. Choisissez une image JPG ou PNG.",
+errDecode:"Cette photo n'a pas pu s'ouvrir ici. Essayez JPG ou PNG, ou faites une capture de la photo et ajoutez-la.",
+ready:"Votre mosaïque est prête. Zoomez pour lire les mots ou téléchargez-la ci-dessous.",
+downloaded:"Image téléchargée. Envoyez-la à quelqu'un que vous aimez.",
+videoReady:"Vidéo zoom téléchargée.",
+recording:"Enregistrement de votre vidéo zoom… gardez cette page ouverte.",
+videoUnsupported:"La vidéo zoom n'est pas prise en charge dans ce navigateur. Le téléchargement PNG fonctionne toujours.",
+removed:"Photo retirée. Le cœur de démo est de retour — ajoutez une photo quand vous voulez."}
+};
+
+I18N.en.tapHint="Tap to add your photo";
+I18N.hi.tapHint="अपनी फोटो डालने के लिए टैप करें";
+I18N.mr.tapHint="तुमचा फोटो टाकण्यासाठी टॅप करा";
+I18N.bn.tapHint="আপনার ছবি দিতে ট্যাপ করুন";
+I18N.ur.tapHint="اپنی تصویر ڈالنے کے لیے ٹیپ کریں";
+I18N.ar.tapHint="اضغط لإضافة صورتك";
+I18N.es.tapHint="Toca para añadir tu foto";
+I18N.fr.tapHint="Touchez pour ajouter votre photo";
+
+/* ---------- State ---------- */
+var W = 1080, H = 1350, MARGIN = 42, BOTTOM = 128;
+var ART = {x:MARGIN, y:MARGIN, w:W-2*MARGIN, h:H-MARGIN-BOTTOM};
+var state = {
+  lang:"en", mode:"langs", collection:"all", style:"photo",
+  detail:55, contrast:55, photoZoom:100, photoY:32,
+  signature:true, isDemo:true, source:null, sourceName:"",
+  viewZoom:1, panX:0, panY:0
+};
+var STYLES = {
+  photo:{bg:"#fdf6f1", darkBg:false, frame:"#e8d5cc", caption:"#5b3a42"},
+  rose:{bg:"#fdf0f3", darkBg:false, frame:"#f0ccd6", caption:"#7c2438"},
+  gold:{bg:"#1a130f", darkBg:true, frame:"#4a3a22", caption:"#e8c97e"},
+  ink:{bg:"#ffffff", darkBg:false, frame:"#dddddd", caption:"#333333"}
+};
+function $(id){return document.getElementById(id);}
+function t(key){var d=I18N[state.lang]||I18N.en; return d[key]||I18N.en[key]||key;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function lerp(a,b,f){return a+(b-a)*f;}
+function mix(c1,c2,f){return [Math.round(lerp(c1[0],c2[0],f)),Math.round(lerp(c1[1],c2[1],f)),Math.round(lerp(c1[2],c2[2],f))];}
+function rgba(c,a){return "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";}
+
+/* ---------- Demo heart source (drawn locally, no photo needed) ---------- */
+function makeDemoSource(){
+  var c=document.createElement("canvas"); c.width=ART.w; c.height=ART.h;
+  var x=c.getContext("2d");
+  x.fillStyle="#f9e2e8"; x.fillRect(0,0,c.width,c.height);
+  // soft background circles for tonal variety
+  var circles=[[150,220,190,"#f3cdd8"],[880,180,230,"#f6d7de"],[820,980,260,"#f3cdd8"],[170,1020,210,"#f6d7de"],[500,600,430,"#fbeef1"]];
+  circles.forEach(function(o){x.fillStyle=o[3];x.beginPath();x.arc(o[0],o[1],o[2],0,Math.PI*2);x.fill();});
+  function heart(cx,cy,s,fill){
+    x.fillStyle=fill; x.beginPath();
+    x.moveTo(cx,cy+s*0.92);
+    x.bezierCurveTo(cx-s*1.25,cy+s*0.25,cx-s*1.05,cy-s*0.95,cx-s*0.45,cy-s*0.95);
+    x.bezierCurveTo(cx-s*0.12,cy-s*0.95,cx,cy-s*0.62,cx,cy-s*0.45);
+    x.bezierCurveTo(cx,cy-s*0.62,cx+s*0.12,cy-s*0.95,cx+s*0.45,cy-s*0.95);
+    x.bezierCurveTo(cx+s*1.05,cy-s*0.95,cx+s*1.25,cy+s*0.25,cx,cy+s*0.92);
+    x.closePath(); x.fill();
+  }
+  heart(500,600,360,"#a4133c");
+  heart(500,585,330,"#c9184a");
+  heart(468,545,265,"#e5386b");
+  // highlight
+  x.save(); x.globalAlpha=0.55; x.fillStyle="#ffb3c6";
+  x.beginPath(); x.ellipse(385,415,95,58,-0.6,0,Math.PI*2); x.fill(); x.restore();
+  x.save(); x.globalAlpha=0.35; x.fillStyle="#ff8fab";
+  x.beginPath(); x.ellipse(640,760,120,70,0.7,0,Math.PI*2); x.fill(); x.restore();
+  // small gold heart accent
+  heart(795,905,88,"#c99a2e");
+  heart(795,898,74,"#e3b94e");
+  return c;
+}
+
+/* ---------- Word pool ---------- */
+function seededShuffle(arr, seed){
+  var a=arr.slice(), s=seed;
+  function rnd(){s|=0;s=s+0x6D2B79F5|0;var v=Math.imul(s^s>>>15,1|s);v=v+Math.imul(v^v>>>7,61|v)^v;return ((v^v>>>14)>>>0)/4294967296;}
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}
+  return a;
+}
+function wordPool(){
+  if(state.mode==="custom"){
+    var msg=($("message").value||"").trim();
+    if(!msg) msg="I love you";
+    var words=msg.split(/\s+/).filter(Boolean);
+    return {pool:words, count:words.length};
+  }
+  var list=PHRASES.filter(function(p){return state.collection==="all"||p.r===state.collection;});
+  var texts=list.map(function(p){return p.t;});
+  return {pool:seededShuffle(texts, 20261224), count:texts.length};
+}
+function updateWordsSub(){
+  var info=wordPool();
+  $("wordsSub").textContent = state.mode==="custom"
+    ? t("wordsSubCustom")
+    : t("wordsSubLangs").replace("{n}", info.count);
+}
+
+/* ---------- Colour helpers ---------- */
+function boostColor(r,g,b,sat,darken){
+  var avg=(r+g+b)/3;
+  r=avg+(r-avg)*sat; g=avg+(g-avg)*sat; b=avg+(b-avg)*sat;
+  return [clamp(Math.round(r*darken),0,255),clamp(Math.round(g*darken),0,255),clamp(Math.round(b*darken),0,255)];
+}
+
+/* ---------- Mosaic renderer ---------- */
+var sampleCanvas=document.createElement("canvas");
+function render(){
+  var canvas=$("art"), ctx=canvas.getContext("2d");
+  var style=STYLES[state.style];
+  // 1. Sample the source into the art rectangle (cover crop + framing)
+  sampleCanvas.width=ART.w; sampleCanvas.height=ART.h;
+  var sctx=sampleCanvas.getContext("2d");
+  sctx.fillStyle=style.bg; sctx.fillRect(0,0,ART.w,ART.h);
+  var src=state.source;
+  if(src){
+    var sw=src.naturalWidth||src.width, sh=src.naturalHeight||src.height;
+    var zoom=state.isDemo?1:state.photoZoom/100;
+    var scale=Math.max(ART.w/sw, ART.h/sh)*zoom;
+    var dw=sw*scale, dh=sh*scale;
+    var dx=(ART.w-dw)/2;
+    var dy=state.isDemo?(ART.h-dh)/2:(ART.h-dh)*(state.photoY/100);
+    sctx.drawImage(src,dx,dy,dw,dh);
+  }
+  var pixels;
+  try{ pixels=sctx.getImageData(0,0,ART.w,ART.h).data; }
+  catch(e){ pixels=null; }
+  function sampleAt(px,py){
+    if(!pixels) return [200,120,140];
+    px=clamp(Math.round(px),0,ART.w-1); py=clamp(Math.round(py),0,ART.h-1);
+    var i=(py*ART.w+px)*4;
+    return [pixels[i],pixels[i+1],pixels[i+2]];
+  }
+  // 2. Poster background + faint underlay so the face reads from far away
+  ctx.fillStyle=style.bg; ctx.fillRect(0,0,W,H);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ART.x,ART.y,ART.w,ART.h); ctx.clip();
+  ctx.globalAlpha = state.style==="photo" ? 0.16 : (style.darkBg ? 0.05 : 0.10);
+  try{ ctx.filter="blur(5px) saturate(1.2)"; }catch(e){}
+  ctx.drawImage(sampleCanvas,ART.x-8,ART.y-8,ART.w+16,ART.h+16);
+  ctx.filter="none"; ctx.globalAlpha=1;
+  // 3. Words
+  var poolInfo=wordPool(), pool=poolInfo.pool, pi=0;
+  var baseFont=lerp(34,15,state.detail/100);           // detail slider -> word size
+  var lineH=baseFont*1.3;
+  var contrastF=lerp(0.7,1.9,state.contrast/100);
+  ctx.textBaseline="middle"; ctx.textAlign="left";
+  var fontStack='system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif';
+  for(var rowY=lineH*0.55; rowY<ART.h; rowY+=lineH){
+    var x=4;
+    while(x<ART.w-6){
+      var word=pool[pi%pool.length]; pi++;
+      var probe=sampleAt(x+46,rowY);
+      var lum=(0.2126*probe[0]+0.7152*probe[1]+0.0722*probe[2])/255;
+      // Demo heart is darker than its background, so on dark styles invert it
+      // or the heart becomes a hole. Real photos keep photographic luminance.
+      var invertDemo=style.darkBg&&state.isDemo;
+      var d=invertDemo?(1-lum):(style.darkBg?lum:1-lum);  // ink strength 0..1
+      var dn=clamp((d-0.5)*contrastF+0.5,0,1);
+      var size=baseFont*(0.8+0.5*dn);
+      var weight=dn>0.72?800:(dn>0.45?700:(dn>0.22?600:500));
+      ctx.font=weight+" "+size.toFixed(1)+"px "+fontStack;
+      var wdt=ctx.measureText(word).width;
+      if(x+wdt>ART.w-4) break;
+      var c=sampleAt(x+wdt/2,rowY);
+      var clum=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;
+      var cd=invertDemo?(1-clum):(style.darkBg?clum:1-clum);
+      var cdn=clamp((cd-0.5)*contrastF+0.5,0,1);
+      var skip = invertDemo ? clum>0.9 : (style.darkBg ? clum<0.055 : clum>0.955);
+      if(!skip){
+        var col, alpha;
+        if(state.style==="photo"){
+          col=boostColor(c[0],c[1],c[2],1.35,style.darkBg?1:0.8);
+          alpha=0.5+0.5*cdn;
+        }else if(state.style==="rose"){
+          col=mix([244,184,198],[143,18,48],Math.pow(cdn,0.85));
+          alpha=0.55+0.45*cdn;
+        }else if(state.style==="gold"){
+          col=mix([107,83,32],[242,212,146],Math.pow(cdn,0.8));
+          alpha=0.55+0.45*cdn;
+        }else{
+          col=mix([205,205,205],[20,20,20],Math.pow(cdn,0.9));
+          alpha=0.55+0.45*cdn;
+        }
+        ctx.fillStyle=rgba(col,alpha.toFixed(3));
+        ctx.fillText(word,ART.x+x,ART.y+rowY);
+      }
+      x+=wdt+baseFont*0.55;
+    }
+  }
+  ctx.restore();
+  // 4. Frame + dedication + signature
+  ctx.strokeStyle=style.frame; ctx.lineWidth=2;
+  ctx.strokeRect(ART.x,ART.y,ART.w,ART.h);
+  var dedication=($("dedication").value||"").trim();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(dedication){
+    ctx.fillStyle=style.caption;
+    ctx.font='italic 600 40px "Playfair Display",Georgia,serif';
+    ctx.fillText(dedication,W/2,H-82,W-2*MARGIN);
+  }
+  if(state.signature){
+    ctx.fillStyle=style.caption; ctx.globalAlpha=0.72;
+    ctx.font='700 21px "Public Sans",system-ui,sans-serif';
+    var sig="J A Z Z   L O V E   M O S A I C";
+    ctx.fillText(sig,W/2,dedication?H-36:H-64);
+    ctx.globalAlpha=1;
+  }
+  updateWordsSub();
+}
+var renderTimer=null;
+function scheduleRender(){
+  if(renderTimer) clearTimeout(renderTimer);
+  renderTimer=setTimeout(render,60);
+}
+
+/* ---------- Status + steps ---------- */
+function setStatus(msg,kind){
+  var el=$("status"); el.textContent=msg||"";
+  el.className="status"+(kind?" "+kind:"");
+}
+function setSteps(stage){
+  ["step1","step2","step3"].forEach(function(id,i){
+    var el=$(id); el.classList.remove("current","done");
+    if(i+1<stage) el.classList.add("done");
+    if(i+1===stage) el.classList.add("current");
+    el.querySelector(".dot").textContent = (i+1<stage) ? "✓" : String(i+1);
+  });
+}
+
+/* ---------- Photo handling (local only) ---------- */
+var objectUrl=null;
+function loadPhotoFile(file){
+  if(!file) return;
+  if(file.type && file.type.indexOf("image/")!==0){ setStatus(t("errType"),"error"); return; }
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    if(objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl=url;
+    state.source=img; state.isDemo=false; state.sourceName=file.name||"";
+    $("thumb").src=url;
+    $("photoName").textContent=file.name||"Photo";
+    $("photobar").classList.add("show");
+    $("photoActions").classList.remove("hidden");
+    $("dropzone").classList.add("hidden");
+    $("framing").classList.remove("hidden");
+    $("demoBadge").classList.add("hidden");
+    $("tapHint").classList.add("hidden");
+    document.querySelector(".actions").classList.add("sticky");
+    setSteps(2);
+    render();
+    setStatus(t("ready"),"ok");
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); setStatus(t("errDecode"),"error"); };
+  img.src=url;
+}
+function removePhoto(){
+  if(objectUrl){URL.revokeObjectURL(objectUrl); objectUrl=null;}
+  state.source=makeDemoSource(); state.isDemo=true; state.sourceName="";
+  $("photobar").classList.remove("show");
+  $("photoActions").classList.add("hidden");
+  $("dropzone").classList.remove("hidden");
+  $("framing").classList.add("hidden");
+  $("demoBadge").classList.remove("hidden");
+  $("tapHint").classList.remove("hidden");
+  document.querySelector(".actions").classList.remove("sticky");
+  setSteps(1);
+  render();
+  setStatus(t("removed"),"");
+}
+$("dropzone").addEventListener("click",function(){$("fileInput").click();});
+$("replacePhoto").addEventListener("click",function(){$("fileInput").click();});
+$("removePhoto").addEventListener("click",removePhoto);
+$("fileInput").addEventListener("change",function(e){
+  loadPhotoFile(e.target.files&&e.target.files[0]);
+  e.target.value="";
+});
+var viewport=$("viewport");
+["dragenter","dragover"].forEach(function(ev){
+  viewport.addEventListener(ev,function(e){e.preventDefault();viewport.classList.add("dragover");});
+});
+["dragleave","drop"].forEach(function(ev){
+  viewport.addEventListener(ev,function(e){e.preventDefault();viewport.classList.remove("dragover");});
+});
+viewport.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  loadPhotoFile(f);
+});
+
+/* ---------- Controls wiring ---------- */
+function bindRange(id,fn){
+  $(id).addEventListener("input",function(e){fn(parseFloat(e.target.value));scheduleRender();});
+}
+bindRange("photoZoom",function(v){state.photoZoom=v;$("photoZoomVal").textContent=Math.round(v)+"%";});
+bindRange("photoY",function(v){state.photoY=v;});
+bindRange("detail",function(v){
+  state.detail=v;
+  $("detailVal").textContent = v>=72?t("detailFine"):(v>=38?t("detailBalanced"):t("detailBold"));
+});
+bindRange("contrast",function(v){state.contrast=v;});
+
+$("modeLangs").addEventListener("click",function(){setMode("langs");});
+$("modeCustom").addEventListener("click",function(){setMode("custom");});
+function setMode(mode){
+  state.mode=mode;
+  $("modeLangs").setAttribute("aria-pressed",mode==="langs"?"true":"false");
+  $("modeCustom").setAttribute("aria-pressed",mode==="custom"?"true":"false");
+  $("collectionField").classList.toggle("hidden",mode!=="langs");
+  $("messageField").classList.toggle("hidden",mode!=="custom");
+  if(mode==="custom" && !$("message").value) $("message").focus();
+  render();
+}
+$("collection").addEventListener("change",function(e){state.collection=e.target.value;render();});
+$("message").addEventListener("input",scheduleRender);
+$("dedication").addEventListener("input",scheduleRender);
+
+document.querySelectorAll("[data-style]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    state.style=btn.getAttribute("data-style");
+    document.querySelectorAll("[data-style]").forEach(function(b){
+      b.setAttribute("aria-pressed",b===btn?"true":"false");
+    });
+    render();
+  });
+});
+$("signatureSwitch").addEventListener("click",function(){
+  state.signature=!state.signature;
+  this.setAttribute("aria-checked",state.signature?"true":"false");
+  render();
+});
+
+/* ---------- Theme (Dark / System / Day) ---------- */
+function setTheme(name){
+  document.documentElement.setAttribute("data-theme",name);
+  document.querySelectorAll("[data-theme-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-theme-btn")===name?"true":"false");
+  });
+}
+document.querySelectorAll("[data-theme-btn]").forEach(function(b){
+  b.addEventListener("click",function(){setTheme(b.getAttribute("data-theme-btn"));});
+});
+setTheme("system");
+
+/* ---------- i18n ---------- */
+function applyLang(code){
+  state.lang=code;
+  var rtl=(code==="ar"||code==="ur");
+  document.documentElement.lang=code;
+  document.documentElement.dir=rtl?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent=t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+    el.innerHTML=t(el.getAttribute("data-i18n-html"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    el.placeholder=t(el.getAttribute("data-i18n-ph"));
+  });
+  $("detailVal").textContent = state.detail>=72?t("detailFine"):(state.detail>=38?t("detailBalanced"):t("detailBold"));
+  updateWordsSub();
+}
+$("uiLang").addEventListener("change",function(e){applyLang(e.target.value);});
+
+/* ---------- Zoom view + drag pan + play animation ---------- */
+var zoomAnim=null;
+function applyView(){
+  var maxPanX=(state.viewZoom-1)*viewport.clientWidth/2;
+  var maxPanY=(state.viewZoom-1)*viewport.clientHeight/2;
+  state.panX=clamp(state.panX,-maxPanX,maxPanX);
+  state.panY=clamp(state.panY,-maxPanY,maxPanY);
+  $("art").style.transform="translate("+state.panX+"px,"+state.panY+"px) scale("+state.viewZoom+")";
+  $("zoomRange").value=Math.round(state.viewZoom*100);
+  $("zoomVal").textContent=Math.round(state.viewZoom*100)+"%";
+  $("resetView").classList.toggle("hidden",state.viewZoom<=1.01);
+  $("tapHint").classList.toggle("hidden",!state.isDemo||state.viewZoom>1.01);
+}
+$("zoomRange").addEventListener("input",function(e){
+  cancelZoomAnim();
+  state.viewZoom=parseFloat(e.target.value)/100;
+  if(state.viewZoom<=1.01){state.panX=0;state.panY=0;}
+  applyView();
+});
+$("resetView").addEventListener("click",function(){
+  cancelZoomAnim(); state.viewZoom=1; state.panX=0; state.panY=0; applyView();
+});
+function cancelZoomAnim(){ if(zoomAnim){cancelAnimationFrame(zoomAnim); zoomAnim=null;} }
+$("playZoom").addEventListener("click",function(){
+  cancelZoomAnim();
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dur=reduce?400:3800;
+  var fromZ=3.4, startPanX=0, startPanY=viewport.clientHeight*0.08;
+  var t0=performance.now();
+  function frame(now){
+    var f=clamp((now-t0)/dur,0,1);
+    var e=f<0.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;   // easeInOutCubic
+    state.viewZoom=lerp(fromZ,1,e);
+    state.panX=lerp(startPanX,0,e);
+    state.panY=lerp(startPanY,0,e);
+    applyView();
+    if(f<1) zoomAnim=requestAnimationFrame(frame); else zoomAnim=null;
+  }
+  zoomAnim=requestAnimationFrame(frame);
+});
+$("tapHint").addEventListener("click",function(e){e.stopPropagation();$("fileInput").click();});
+viewport.addEventListener("click",function(){
+  if(state.isDemo && state.viewZoom<=1.01) $("fileInput").click();
+});
+var dragging=null;
+viewport.addEventListener("pointerdown",function(e){
+  if(state.viewZoom<=1.01) return;
+  cancelZoomAnim();
+  dragging={x:e.clientX,y:e.clientY,panX:state.panX,panY:state.panY};
+  viewport.classList.add("dragging");
+  viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener("pointermove",function(e){
+  if(!dragging) return;
+  state.panX=dragging.panX+(e.clientX-dragging.x);
+  state.panY=dragging.panY+(e.clientY-dragging.y);
+  applyView();
+});
+["pointerup","pointercancel"].forEach(function(ev){
+  viewport.addEventListener(ev,function(){dragging=null;viewport.classList.remove("dragging");});
+});
+window.addEventListener("resize",applyView);
+
+/* ---------- Downloads ---------- */
+function saveBlob(blob,name){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+$("downloadPng").addEventListener("click",function(){
+  $("art").toBlob(function(blob){
+    if(!blob){setStatus(t("errDecode"),"error");return;}
+    saveBlob(blob,"jazz-love-mosaic.png");
+    setSteps(3);
+    setStatus(t("downloaded"),"ok");
+  },"image/png");
+});
+$("downloadVideo").addEventListener("click",function(){
+  var btn=this;
+  var test=document.createElement("canvas");
+  if(!window.MediaRecorder || !test.captureStream){
+    setStatus(t("videoUnsupported"),"error"); return;
+  }
+  var mimes=["video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  var mime="";
+  for(var i=0;i<mimes.length;i++){ if(MediaRecorder.isTypeSupported(mimes[i])){mime=mimes[i];break;} }
+  if(!mime){ setStatus(t("videoUnsupported"),"error"); return; }
+  var vw=720, vh=900;
+  var vc=document.createElement("canvas"); vc.width=vw; vc.height=vh;
+  var vx=vc.getContext("2d");
+  var stream=vc.captureStream(30);
+  var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000});
+  var chunks=[];
+  rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+  rec.onstop=function(){
+    btn.disabled=false;
+    var ext=mime.indexOf("mp4")>=0?"mp4":"webm";
+    saveBlob(new Blob(chunks,{type:mime}),"jazz-love-mosaic-zoom."+ext);
+    setSteps(3);
+    setStatus(t("videoReady"),"ok");
+  };
+  btn.disabled=true;
+  setStatus(t("recording"),"");
+  rec.start(200);
+  var dur=4200, hold=900, t0=performance.now();
+  function frame(now){
+    var el=now-t0;
+    var f=clamp(el/dur,0,1);
+    var e=f<0.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;
+    var scale=lerp(3.4,1,e);
+    var sw2=W/scale, sh2=H/scale;
+    var cx=W/2, cy=H*0.42;
+    var sx=clamp(cx-sw2/2,0,W-sw2), sy=clamp(cy-sh2/2,0,H-sh2);
+    vx.fillStyle="#ffffff"; vx.fillRect(0,0,vw,vh);
+    vx.drawImage($("art"),sx,sy,sw2,sh2,0,0,vw,vh);
+    if(el<dur+hold) requestAnimationFrame(frame);
+    else rec.stop();
+  }
+  requestAnimationFrame(frame);
+});
+
+/* ---------- Init ---------- */
+state.source=makeDemoSource();
+applyLang("en");
+setSteps(1);
+render();
+applyView();
+</script>
+</body>
+</html>

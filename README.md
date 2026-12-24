@@ -1,41 +1,27 @@
-# jazz-love-mosaic
+# Jazz Love Mosaic
 
-Photo to typographic love mosaic portrait, local-first in browser.
+**Live demo:** https://jazz-love-mosaic.pages.dev/
 
-## What this is
+Turn a photo into a typographic portrait made of thousands of tiny "I love you" phrases in many languages. Close up you see words; zoom out and the face appears.
 
-jazz-love-mosaic turns a photo into a portrait made out of words. From a distance, you see the person's face. Up close, you see the words that make it up — for example, a name, a nickname, or a short love note repeated across the picture.
-
-It is meant to be a simple, personal gift: pick a favorite photo, choose the words that matter, and create an image you can save, print, or share.
-
-> Status: space building. This repository is being set up first; the app code will be added next. There is nothing to run yet.
-
-## How it will work
-
-1. Open the page in your browser.
-2. Choose a photo from your device.
-3. Type the word or short phrase you want the portrait to be made from.
-4. Adjust simple settings such as how detailed the mosaic is and how strong the contrast is.
-5. Preview the result and download it as an image.
-
-No account and no sign-up will be needed.
+## How it works
+1. Open the live demo.
+2. Upload a photo.
+3. Customise the message/name and languages.
+4. Zoom to reveal the portrait, then download the output image.
 
 ## Privacy
+Your photo never leaves your device. Everything is processed locally in your browser with Canvas — nothing is uploaded or stored on a server.
 
-Your photo never leaves your device.
+## Features
+- Photo → text mosaic portrait engine
+- "I love you" in many languages, custom message support
+- Zoom reveal + downloadable PNG output
+- Mother-tongue language picker (English default), Dark / System / Day themes
+- Mobile-first, zero dependencies, free hosting
 
-The mosaic is created locally, inside your browser, on your own computer or phone. The photo is not uploaded to a server, not sent anywhere, and not stored by this project. Closing the page clears it from the page's memory.
+## Tech
+Single-file HTML/CSS/JavaScript, Canvas API, Cloudflare Pages.
 
-## Roadmap
-
-- [ ] Set up the repository (this step)
-- [ ] Build the first version: photo picker, word input, and mosaic preview in the browser
-- [ ] Add controls for detail, contrast, and colors
-- [ ] Add download as a high-resolution image for printing
-- [ ] Add a few ready-made styles (for example, classic black and white, or warm tones)
-- [ ] Make it work well on phones as well as computers
-- [ ] Publish a live demo page
-
-## License
-
-MIT — see [LICENSE](LICENSE). You are free to use, copy, and change this project, as long as you keep the license notice.
+## Licence
+MIT — Saurabh Jaju
