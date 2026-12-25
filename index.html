@@ -225,6 +225,20 @@
   .switch[aria-checked="true"] .thumb{transform:translateX(24px);background:#fff}
   [dir="rtl"] .switch[aria-checked="true"] .thumb{transform:translateX(-24px)}
   .hidden{display:none !important}
+/*HELP-CSS*/
+  /* Plain-English Help (glass reading card, theme/i18n safe) */
+  .help{margin-top:26px;padding:22px 24px;background:var(--lg-reading);
+    -webkit-backdrop-filter:blur(var(--lg-blur-reading)) saturate(var(--lg-saturate));
+    backdrop-filter:blur(var(--lg-blur-reading)) saturate(var(--lg-saturate));
+    border:1px solid var(--lg-border);border-radius:var(--lg-radius-shell);
+    box-shadow:var(--lg-specular),var(--lg-inner),var(--lg-shadow);line-height:1.65}
+  .help h2{margin:0 0 8px;font-size:1.35rem}
+  .help h3{margin:18px 0 6px;font-size:1.02rem}
+  .help p,.help li{color:var(--muted)} .help strong{color:var(--ink)}
+  .help ol{margin:6px 0;padding-inline-start:22px;display:grid;gap:6px}
+  .help code{background:var(--primary-soft);padding:1px 6px;border-radius:6px;color:var(--ink)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.help{background:var(--lg-solid)}}
+  @media (forced-colors:active){.help{background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none}}
   footer{margin-top:34px;color:var(--muted);font-size:.88rem;text-align:center}
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important;animation:none !important}
@@ -660,6 +674,25 @@ html[data-theme="dark"] .btn.primary{background:linear-gradient(160deg,#f0567c,#
       </div>
     </div>
   </main>
+  <section class="help" id="help" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" data-i18n="helpTitle">Help — new here? Start in plain English</h2>
+    <div data-i18n-html="helpBody">
+    <p><strong>What is this for?</strong> Jazz Love Mosaic turns one photo into a love poster. From far away you see the face; zoom in and the whole picture is made of thousands of tiny “I love you” words in many languages. Send it on WhatsApp, print it, or post it — for a partner, family member or friend. No app install, no account, no payment.</p>
+    <p><strong>Who should use it?</strong> Anyone with a photo and someone they love. No technical knowledge needed — if you can send a photo on WhatsApp, you can use this.</p>
+    <h3>Step by step</h3>
+    <ol>
+      <li>Tap <strong>“Tap to add your photo”</strong> and choose a clear face photo (JPG or PNG). Zoom/move it so the face is near the centre.</li>
+      <li>Watch it being made: photo → <strong>exact colour sketch</strong> → sketch cut into <strong>tiny slices</strong> → each slice filled with <strong>“I love you” letters in that slice’s exact colour</strong>, until the sketch itself is made of words.</li>
+      <li>Choose the words: many languages, or <strong>My own message</strong> — your line repeats to build the whole picture.</li>
+      <li>In <strong>“Text on the picture”</strong> you will see <code>untill I become you</code>. It appears on the final picture and at the end of the video. Keep it, change it, or clear the box to hide it.</li>
+      <li>Pick a look (Photo colours / Rose ink / Midnight gold / Classic ink), then <strong>Download picture (PNG)</strong> for the poster, or <strong>Creation video</strong> for the short video with music showing photo → sketch → slices → words.</li>
+      <li>Zoom in and drag to read the tiny words; zoom out to see the face again. That zoom moment is the magic — share it.</li>
+    </ol>
+    <p><strong>Example:</strong> add your partner’s photo → keep all languages → keep <code>untill I become you</code> → download the creation video → send it on WhatsApp. They watch their own face appear, written in “I love you”.</p>
+    <p><strong>Background, simply:</strong> the painting-like colours are decoration behind frosted-glass panels. Your poster keeps its exact photo colours — glass is the frame, never over the art. Dark / System / Day and language (English by default) are at the top.</p>
+    <p><strong>Privacy — your photo stays yours:</strong> it is processed only inside your own browser, on your own device. It is never uploaded anywhere, and closing the page removes it. Only language/theme choices are remembered in your browser.</p>
+    </div>
+  </section>
   <footer data-i18n="footer">Made with Jazz Love Mosaic · Your photo never leaves your device.</footer>
 </div>
 <script>
@@ -1096,6 +1129,16 @@ I18N.ur.musicHint="اصل رومانوی سازینہ موسیقی۔ موزیک 
 I18N.ar.musicHint="موسيقى آلية رومانسية أصلية. تُعزف أثناء صنع الفسيفساء وتُضمَّن في الفيديو. اضغط للاستماع.";
 I18N.es.musicHint="Instrumental romántico original. Suena mientras se crea tu mosaico y se incluye en el vídeo. Toca para escucharla.";
 I18N.fr.musicHint="Instrumental romantique original. Joue pendant la création de votre mosaïque et est inclus dans la vidéo. Touchez pour écouter.";
+
+
+/* Plain-English Help translations (hi/mr; other languages fall back to English) */
+I18N.en.helpTitle="Help — new here? Start in plain English";
+I18N.hi.helpTitle="मदद — पहली बार आए हैं? आसान भाषा में शुरुआत करें";
+I18N.mr.helpTitle="मदत — पहिल्यांदा आलात? सोप्या भाषेत सुरुवात करा";
+I18N.hi.helpBody='<p><strong>यह किसलिए है?</strong> Jazz Love Mosaic एक फोटो को प्यार भरे पोस्टर में बदलता है। दूर से चेहरा दिखता है; ज़ूम करने पर पूरी तस्वीर हज़ारों छोटे “I love you” शब्दों से बनी दिखती है, कई भाषाओं में। इसे WhatsApp पर भेजें, प्रिंट करें या पोस्ट करें। कोई ऐप, अकाउंट या पेमेंट नहीं।</p><p><strong>कौन इस्तेमाल करे?</strong> जिसके पास फोटो है और कोई अपना है। तकनीकी जानकारी ज़रूरी नहीं।</p><h3>स्टेप बाय स्टेप</h3><ol><li><strong>“अपनी फोटो डालने के लिए टैप करें”</strong> पर टैप करके साफ़ चेहरे वाली फोटो चुनें।</li><li>बनता हुआ देखें: फोटो → <strong>एकदम सही रंगों वाली स्केच</strong> → <strong>छोटे-छोटे स्लाइस</strong> → हर स्लाइस में उसी रंग के <strong>“I love you” अक्षर</strong>।</li><li>शब्द चुनें: कई भाषाएँ, या <strong>मेरा अपना संदेश</strong>।</li><li><strong>“तस्वीर पर लिखा जाने वाला टेक्स्ट”</strong> बॉक्स में <code>untill I become you</code> मिलेगा — रखें, बदलें, या खाली करके छिपाएँ।</li><li>लुक चुनकर <strong>PNG तस्वीर</strong> या संगीत वाला <strong>बनने का वीडियो</strong> डाउनलोड करें।</li><li>ज़ूम करके शब्द पढ़ें, ज़ूम आउट करके चेहरा देखें — यही जादू शेयर करें।</li></ol><p><strong>उदाहरण:</strong> पार्टनर की फोटो डालें → सभी भाषाएँ रखें → <code>untill I become you</code> रखें → वीडियो डाउनलोड करके WhatsApp पर भेजें।</p><p><strong>बैकग्राउंड आसान शब्दों में:</strong> रंगीन पेंटिंग जैसा बैकग्राउंड सिर्फ़ सजावट है, फ्रॉस्टेड ग्लास पैनल के पीछे। पोस्टर के रंग आपकी फोटो के ही रहते हैं।</p><p><strong>प्राइवेसी:</strong> आपकी फोटो सिर्फ़ आपके ब्राउज़र में, आपके डिवाइस पर प्रोसेस होती है। कहीं अपलोड नहीं होती; पेज बंद करते ही हट जाती है।</p>';
+I18N.mr.helpBody='<p><strong>हे कशासाठी आहे?</strong> Jazz Love Mosaic एका फोटोला प्रेमाच्या पोस्टरमध्ये बदलते. लांबून चेहरा दिसतो; झूम केल्यावर संपूर्ण चित्र हजारो लहान “I love you” शब्दांनी बनलेले दिसते, अनेक भाषांत. WhatsApp वर पाठवा, प्रिंट करा किंवा पोस्ट करा. अ‍ॅप, अकाउंट किंवा पेमेंट नाही.</p><p><strong>कोणी वापरावे?</strong> ज्यांच्याकडे फोटो आहे आणि कोणी आपले आहे. तांत्रिक माहिती लागत नाही.</p><h3>टप्प्याटप्प्याने</h3><ol><li><strong>“तुमचा फोटो टाकण्यासाठी टॅप करा”</strong> वर टॅप करून स्पष्ट चेहऱ्याचा फोटो निवडा.</li><li>बनताना पहा: फोटो → <strong>अगदी अचूक रंगांचे स्केच</strong> → <strong>लहान लहान स्लाइस</strong> → प्रत्येक स्लाइसच्या रंगात <strong>“I love you” अक्षरे</strong>.</li><li>शब्द निवडा: अनेक भाषा, किंवा <strong>माझा स्वतःचा संदेश</strong>.</li><li><strong>“चित्रावर लिहायचा मजकूर”</strong> बॉक्समध्ये <code>untill I become you</code> दिसेल — ठेवा, बदला, किंवा रिकामे करून लपवा.</li><li>लूक निवडून <strong>PNG चित्र</strong> किंवा संगीतासह <strong>बनण्याचा व्हिडिओ</strong> डाउनलोड करा.</li><li>झूम करून शब्द वाचा, झूम आउट करून चेहरा पहा — हाच जादू शेअर करा.</li></ol><p><strong>उदाहरण:</strong> पार्टनरचा फोटो टाका → सर्व भाषा ठेवा → <code>untill I become you</code> ठेवा → व्हिडिओ डाउनलोड करून WhatsApp वर पाठवा.</p><p><strong>बॅकग्राउंड सोप्या शब्दांत:</strong> रंगीत पेंटिंगसारखा बॅकग्राउंड फक्त सजावट आहे, फ्रॉस्टेड ग्लास पॅनेलच्या मागे. पोस्टरचे रंग तुमच्या फोटोचेच राहतात.</p><p><strong>गोपनीयता:</strong> तुमचा फोटो फक्त तुमच्या ब्राउझरमध्ये, तुमच्या डिव्हाइसवर प्रोसेस होतो. कुठेही अपलोड होत नाही; पेज बंद करताच निघून जातो.</p>';
+
+I18N.en.helpBody='<p><strong>What is this for?</strong> Jazz Love Mosaic turns one photo into a love poster. From far away you see the face; zoom in and the whole picture is made of thousands of tiny “I love you” words in many languages. Send it on WhatsApp, print it, or post it — for a partner, family member or friend. No app install, no account, no payment.</p>     <p><strong>Who should use it?</strong> Anyone with a photo and someone they love. No technical knowledge needed — if you can send a photo on WhatsApp, you can use this.</p>     <h3>Step by step</h3>     <ol>       <li>Tap <strong>“Tap to add your photo”</strong> and choose a clear face photo (JPG or PNG). Zoom/move it so the face is near the centre.</li>       <li>Watch it being made: photo → <strong>exact colour sketch</strong> → sketch cut into <strong>tiny slices</strong> → each slice filled with <strong>“I love you” letters in that slice’s exact colour</strong>, until the sketch itself is made of words.</li>       <li>Choose the words: many languages, or <strong>My own message</strong> — your line repeats to build the whole picture.</li>       <li>In <strong>“Text on the picture”</strong> you will see <code>untill I become you</code>. It appears on the final picture and at the end of the video. Keep it, change it, or clear the box to hide it.</li>       <li>Pick a look (Photo colours / Rose ink / Midnight gold / Classic ink), then <strong>Download picture (PNG)</strong> for the poster, or <strong>Creation video</strong> for the short video with music showing photo → sketch → slices → words.</li>       <li>Zoom in and drag to read the tiny words; zoom out to see the face again. That zoom moment is the magic — share it.</li>     </ol>     <p><strong>Example:</strong> add your partner’s photo → keep all languages → keep <code>untill I become you</code> → download the creation video → send it on WhatsApp. They watch their own face appear, written in “I love you”.</p>     <p><strong>Background, simply:</strong> the painting-like colours are decoration behind frosted-glass panels. Your poster keeps its exact photo colours — glass is the frame, never over the art. Dark / System / Day and language (English by default) are at the top.</p>     <p><strong>Privacy — your photo stays yours:</strong> it is processed only inside your own browser, on your own device. It is never uploaded anywhere, and closing the page removes it. Only language/theme choices are remembered in your browser.</p>';
 
 /* ---------- State ---------- */
 var W = 1440, H = 1800, MARGIN = 56, BOTTOM = 170;
