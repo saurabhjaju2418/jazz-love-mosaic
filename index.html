@@ -324,7 +324,7 @@ body::before{ /* soft painterly grain + vignette, never intercepts taps */
   border-radius:var(--lg-radius-shell);
 }
 .toprow{padding:14px 18px}
-.intro{padding:24px 26px;max-width:none}
+.intro{padding:24px 26px;max-width:none;background:var(--lg-reading)}
 .panel{background:var(--lg-reading);
   -webkit-backdrop-filter:blur(var(--lg-blur-reading)) saturate(var(--lg-saturate));
   backdrop-filter:blur(var(--lg-blur-reading)) saturate(var(--lg-saturate));}
@@ -369,6 +369,12 @@ html[data-theme="dark"] .btn.primary{background:linear-gradient(160deg,#f0567c,#
 .taphint{background:linear-gradient(160deg,rgba(214,28,75,.92),rgba(163,15,54,.92))}
 .overlaytext{background:rgba(32,10,18,.5)}
 /* Mobile: cheaper blur, same look */
+@media (max-width:560px){
+  .segmented svg{display:none}
+  .actions .btn{flex:1 1 150px}
+  .overlaytext{bottom:16%}
+  .badge{max-width:62%}
+}
 @media (max-width:640px){
   :root{--lg-blur-shell:10px;--lg-blur-card:13px;--lg-blur-reading:15px}
   .toprow{padding:12px 14px}.intro{padding:18px}
@@ -630,7 +636,7 @@ html[data-theme="dark"] .btn.primary{background:linear-gradient(160deg,#f0567c,#
           <div class="field">
             <label for="contrast" data-i18n="contrast">Contrast</label>
             <input type="range" id="contrast" min="0" max="100" step="1" value="60" />
-            <div class="range-row"><span data-i18n="soft">Soft</span><span data-i18n="strong">Strong</span></div>
+            <div class="range-row"><span data-i18n="soft">Soft</span><b id="contrastVal">60</b><span data-i18n="strong">Strong</span></div>
           </div>
           <div class="switchrow">
             <div>
@@ -1045,6 +1051,52 @@ I18N.ar.music="موسيقى رومانسية"; I18N.ar.musicHint="موسيقى �
 I18N.es.music="Música romántica"; I18N.es.musicHint="Instrumental romántico original. Suena con el alejamiento y se incluye en el vídeo. Toca para escucharla.";
 I18N.fr.music="Musique romantique"; I18N.fr.musicHint="Instrumental romantique original. Joue avec le dézoom et est inclus dans la vidéo. Touchez pour écouter.";
 
+/* Creation-video wording for every language (replaces old zoom wording) + size error */
+I18N.en.errSize="That photo is too large (over 30 MB). Please choose a smaller copy.";
+I18N.hi.errSize="यह फोटो बहुत बड़ी है (30 MB से ज़्यादा)। कृपया छोटी कॉपी चुनें।";
+I18N.mr.errSize="हा फोटो खूप मोठा आहे (30 MB पेक्षा जास्त). कृपया लहान प्रत निवडा.";
+I18N.bn.errSize="ছবিটি খুব বড় (30 MB-এর বেশি)। ছোট কপি বেছে নিন।";
+I18N.ur.errSize="یہ تصویر بہت بڑی ہے (30 MB سے زیادہ)۔ براہ کرم چھوٹی نقل منتخب کریں۔";
+I18N.ar.errSize="هذه الصورة كبيرة جدًا (أكثر من 30 MB). اختر نسخة أصغر.";
+I18N.es.errSize="Esa foto es demasiado grande (más de 30 MB). Elige una copia más pequeña.";
+I18N.fr.errSize="Cette photo est trop grande (plus de 30 Mo). Choisissez une copie plus petite.";
+I18N.bn.playZoom="তৈরি হতে দেখুন"; I18N.ur.playZoom="بنتے ہوئے دیکھیں"; I18N.ar.playZoom="شاهدها تُصنع";
+I18N.es.playZoom="Ver cómo se crea"; I18N.fr.playZoom="Voir sa création";
+I18N.bn.lede='ছবি দিন আর তৈরি হতে দেখুন: প্রথমে ছবির হুবহু রঙের স্কেচ তৈরি হবে, তারপর স্কেচ ছোট ছোট টুকরোয় কেটে প্রতিটি টুকরোর নিজের রঙে <strong>“I love you”</strong> অক্ষর বসবে — ধীরে ধীরে, টুকরো টুকরো করে, যতক্ষণ না পুরো স্কেচ অক্ষরে তৈরি হয়।';
+I18N.ur.lede='تصویر ڈالیں اور بنتے ہوئے دیکھیں: پہلے تصویر کا عین رنگوں والا خاکہ بنے گا، پھر خاکہ چھوٹے چھوٹے ٹکڑوں میں کٹے گا اور ہر ٹکڑے کے اپنے رنگ میں <strong>“I love you”</strong> حروف بھریں گے — آہستہ آہستہ، ٹکڑا ٹکڑا کر کے، یہاں تک کہ پورا خاکہ حروف سے بن جائے۔';
+I18N.ar.lede='أضف صورة وشاهدها تُصنع: أولًا يتشكل مخطط بألوان صورتك نفسها، ثم يُقطع المخطط إلى شرائح صغيرة وتُملأ كل شريحة بحروف <strong>“I love you”</strong> بلونها نفسه — ببطء، شريحة بعد شريحة، حتى يصبح المخطط كله من الحروف.';
+I18N.es.lede='Añade una foto y mira cómo se crea: primero se forma un boceto con los colores exactos de tu foto, luego el boceto se corta en trocitos y cada trozo se rellena con letras <strong>“I love you”</strong> de su propio color — despacio, trozo a trozo, hasta que todo el boceto está hecho de letras.';
+I18N.fr.lede='Ajoutez une photo et regardez-la se créer : d’abord un croquis aux couleurs exactes de votre photo se forme, puis le croquis est découpé en toutes petites tranches et chaque tranche se remplit de lettres <strong>“I love you”</strong> de sa propre couleur — lentement, tranche après tranche, jusqu’à ce que tout le croquis soit fait de lettres.';
+I18N.bn.downloadVideo="তৈরির ভিডিও"; I18N.ur.downloadVideo="بننے کی ویڈیو"; I18N.ar.downloadVideo="فيديو الصنع";
+I18N.es.downloadVideo="Video de creación"; I18N.fr.downloadVideo="Vidéo de création";
+I18N.bn.videoReady="তৈরির ভিডিও ডাউনলোড হয়েছে।"; I18N.ur.videoReady="بننے کی ویڈیو ڈاؤن لوڈ ہو گئی۔";
+I18N.ar.videoReady="تم تنزيل فيديو الصنع."; I18N.es.videoReady="Video de creación descargado.";
+I18N.fr.videoReady="Vidéo de création téléchargée.";
+I18N.bn.recording="তৈরির ভিডিও রেকর্ড হচ্ছে… এই পেজটি খোলা রাখুন।";
+I18N.ur.recording="بننے کی ویڈیو ریکارڈ ہو رہی ہے… یہ صفحہ کھلا رکھیں۔";
+I18N.ar.recording="جارٍ تسجيل فيديو الصنع… أبقِ هذه الصفحة مفتوحة.";
+I18N.es.recording="Grabando tu video de creación… mantén esta página abierta.";
+I18N.fr.recording="Enregistrement de votre vidéo de création… gardez cette page ouverte.";
+I18N.bn.videoUnsupported="এই ব্রাউজারে তৈরির ভিডিও চলবে না। PNG ডাউনলোড চলবে।";
+I18N.ur.videoUnsupported="اس براؤزر میں بننے کی ویڈیو نہیں چلے گی۔ PNG ڈاؤن لوڈ چلے گا۔";
+I18N.ar.videoUnsupported="فيديو الصنع لا يعمل في هذا المتصفح. تنزيل PNG يعمل.";
+I18N.es.videoUnsupported="El video de creación no funciona en este navegador. La descarga PNG sí funciona.";
+I18N.fr.videoUnsupported="La vidéo de création n'est pas prise en charge dans ce navigateur. Le téléchargement PNG fonctionne toujours.";
+I18N.hi.overlayHint="यह लाइन बनने के वीडियो के अंत में तस्वीर पर आएगी, और डाउनलोड की गई तस्वीर व वीडियो में भी रहेगी। छिपाने के लिए खाली कर दें।";
+I18N.mr.overlayHint="ही ओळ बनण्याच्या व्हिडिओच्या शेवटी चित्रावर येईल, आणि डाउनलोड केलेल्या चित्रात व व्हिडिओतही राहील. लपवण्यासाठी रिकामे करा.";
+I18N.bn.overlayHint="এই লাইনটি তৈরির ভিডিওর শেষে ছবির উপর আসবে, আর ডাউনলোড করা ছবি ও ভিডিওতেও থাকবে। লুকাতে খালি করুন।";
+I18N.ur.overlayHint="یہ سطر بننے کی ویڈیو کے آخر میں تصویر پر آئے گی، اور ڈاؤن لوڈ کی گئی تصویر و ویڈیو میں بھی رہے گی۔ چھپانے کے لیے خالی کر دیں۔";
+I18N.ar.overlayHint="يظهر هذا السطر على الصورة في نهاية فيديو الصنع، وفي الصورة والفيديو بعد التنزيل. امسحه لإخفائه.";
+I18N.es.overlayHint="Esta línea aparece sobre la imagen al final del video de creación, y en la imagen y el vídeo descargados. Bórrala para ocultarla.";
+I18N.fr.overlayHint="Cette ligne apparaît sur l'image à la fin de la vidéo de création, et dans l'image et la vidéo téléchargées. Effacez-la pour la masquer.";
+I18N.hi.musicHint="मूल रोमांटिक वाद्य संगीत। मोज़ेक बनते समय बजेगा और वीडियो में भी शामिल रहेगा। सुनने के लिए टैप करें।";
+I18N.mr.musicHint="मूळ रोमँटिक वाद्य संगीत. मोझेक बनताना वाजेल आणि व्हिडिओतही असेल. ऐकण्यासाठी टॅप करा.";
+I18N.bn.musicHint="মৌলিক রোমান্টিক যন্ত্রসঙ্গীত। মোজাইক তৈরির সময় বাজবে এবং ভিডিওতেও থাকবে। শুনতে ট্যাপ করুন।";
+I18N.ur.musicHint="اصل رومانوی سازینہ موسیقی۔ موزیک بنتے وقت بجے گی اور ویڈیو میں بھی شامل رہے گی۔ سننے کے لیے ٹیپ کریں۔";
+I18N.ar.musicHint="موسيقى آلية رومانسية أصلية. تُعزف أثناء صنع الفسيفساء وتُضمَّن في الفيديو. اضغط للاستماع.";
+I18N.es.musicHint="Instrumental romántico original. Suena mientras se crea tu mosaico y se incluye en el vídeo. Toca para escucharla.";
+I18N.fr.musicHint="Instrumental romantique original. Joue pendant la création de votre mosaïque et est inclus dans la vidéo. Touchez pour écouter.";
+
 /* ---------- State ---------- */
 var W = 1440, H = 1800, MARGIN = 56, BOTTOM = 170;
 var ART = {x:MARGIN, y:MARGIN, w:W-2*MARGIN, h:H-MARGIN-BOTTOM};
@@ -1197,7 +1249,7 @@ function detectSubject(data,w,h){
     var nx=(x2+0.5)/gw-0.5, ny=(y2+0.5)/gh-0.38;
     var centre=Math.exp(-(nx*nx/0.13+ny*ny/0.14));   // gentle centre prior
     sal[j]=hasFace
-      ? (0.72*skin[j]+0.16*edge+0.12*satG[j])*(0.45+0.55*centre)
+      ? (0.72*skin[j]+0.16*edge+0.12*satG[j])*(0.30+0.70*centre)
       : (0.45*satG[j]+0.40*edge+0.15*Math.abs(lumG[j]-0.5)*2)*(0.40+0.60*centre);
   }
   // Smooth so a face reads as one region, not scattered pixels.
@@ -1253,7 +1305,7 @@ function detectSubject(data,w,h){
     // backgrounds can pull the raw centroid, and the subject a user
     // frames is near the centre, so the highlight ellipse always
     // covers the face while still following it around the frame.
-    cx:clamp(0.55*(cxW/wsum/gw)+0.45*0.5,0.08,0.92),
+    cx:clamp(0.40*(cxW/wsum/gw)+0.60*0.5,0.08,0.92),
     cy:clamp(0.70*(cyW/wsum/gh)+0.30*0.40+(hasFace?ry*0.16:0),0.08,0.94),
     rx:rx, ry:ry,
     strength:hasFace?clamp(0.55+peak*0.6,0.55,1):0.55,
@@ -1354,14 +1406,14 @@ function render(){
         // like in the original photo; outside it settles back slightly
         // so the subject stands out. Same treatment for every photo.
         var m=maskAt(si%skw,(si/skw)|0);
-        var satF=1.14+0.16*m;
+        var satF=1.06+0.04*m;
         var cF=curveC+0.20*m-0.03*(1-m);
         out=[avg+(sr-avg)*satF, avg+(sg-avg)*satF, avg+(sb-avg)*satF];
         out=out.map(function(v){
           v=clamp(v,0,255)/255;
           v=clamp((v-0.5)*cF+0.5,0,1);          // S-curve: shadows deepen, highlights lift
-          v=v*(1+0.09*m)+m*0.055*v*v;            // subject light lift, strongest in highlights
-          v=v*(1-0.09*(1-m)*(subject?subject.strength:0)); // background settles back
+          v=v*(1+0.06*m)+m*0.035*v*v;            // subject light lift, strongest in highlights
+          v=v*(1-0.05*(1-m)*(subject?subject.strength:0)); // background settles back
           return Math.round(clamp(v,0,1)*255/step)*step;   // fine posterize
         });
       }
@@ -1471,7 +1523,7 @@ function render(){
     darkBg=lumOf(edgeMed)<0.35;
     // Lift a black photo background to a deep warm tone so the poster
     // never reads as a black void and bright details stand out.
-    bgColor=darkBg?mix(edgeMed,[14,16,28],0.62):mix(edgeMed,[255,255,255],0.74);
+    bgColor=darkBg?mix(edgeMed,[38,32,50],0.55):mix(edgeMed,[255,255,255],0.74);
     captionColor=darkBg?"#f5e9e2":style.caption;
     frameColor=darkBg?"rgba(245,233,226,0.35)":style.frame;
   }else{
@@ -1581,7 +1633,7 @@ function render(){
         // bold word in exactly that ink colour from the sketch.
         var inkScore=Math.max(paperRef-lumOf(s.feat), s.blueFrac>0.015?0.36:0, s.inkFrac*1.5);
         tint=bgColor; tintAlpha=0;
-        if(inkScore<0.20){
+        if(inkScore<0.24){
           col=bgColor; alpha=0;
         }else if(photoStyle){
           var raw=s.feat;
@@ -1591,11 +1643,13 @@ function render(){
             col=[avg2+(raw[0]-avg2)*1.6, avg2+(raw[1]-avg2)*1.6, avg2+(raw[2]-avg2)*1.6];
             var cl2=lumOf(col);
             if(cl2>0.30){ var kk2=0.30/Math.max(cl2,0.01); col=[col[0]*kk2,col[1]*kk2,col[2]*kk2]; }
-            col=[clamp(col[0],0,255),clamp(col[1],0,255),clamp(col[2],0,255)];
+            col=[clamp(col[0],0,255),clamp(col[1],0,255),clamp(col[2],0,255)]; alpha=1;
+          }else if(lumOf(raw)>paperRef-0.16){
+            col=bgColor; alpha=0;   // pale anti-alias halo beside a line, not ink
           }else{
             col=raw;   // exactly the sketch colour (fingers, black ink)
+            alpha=1;
           }
-          alpha=1;
         }else{
           var dn2=clamp(inkScore*1.7,0,1);
           if(state.style==="rose") col=mix([246,196,208],[133,10,42],Math.pow(dn2,0.8));
@@ -1615,8 +1669,8 @@ function render(){
         col=feat;
         if(Math.abs(lumOf(feat)-lumOf(s.overall))<0.10){
           col=lumOf(s.overall)>0.45
-            ? [feat[0]*0.68,feat[1]*0.68,feat[2]*0.68]
-            : mix(feat,[255,255,255],0.32);
+            ? [feat[0]*0.86,feat[1]*0.86,feat[2]*0.86]
+            : mix(feat,[255,255,255],0.14);
         }
         alpha=1;
       }else{
@@ -1755,6 +1809,7 @@ var objectUrl=null;
 function loadPhotoFile(file){
   if(!file) return;
   if(file.type && file.type.indexOf("image/")!==0){ setStatus(t("errType"),"error"); return; }
+  if(file.size && file.size>30*1024*1024){ setStatus(t("errSize"),"error"); return; }
   var url=URL.createObjectURL(file);
   var img=new Image();
   img.onload=function(){
@@ -1784,12 +1839,11 @@ function loadPhotoFile(file){
         }).catch(function(){});
       }catch(e){}
     }
-    if(state.paperMode){
-      // The drawing is auto-cropped and centred; framing starts neutral.
-      state.photoZoom=100; state.photoX=50; state.photoY=50;
-      $("photoZoom").value=100; $("photoZoomVal").textContent="100%";
-      $("photoX").value=50; $("photoY").value=50;
-    }
+    // Every new photo starts from neutral framing (no surprise crop
+    // inherited from the previous photo).
+    state.photoZoom=100; state.photoX=50; state.photoY=state.paperMode?50:32;
+    $("photoZoom").value=100; $("photoZoomVal").textContent="100%";
+    $("photoX").value=50; $("photoY").value=state.photoY;
     $("thumb").src=url;
     $("photoName").textContent=file.name||"Photo";
     $("photobar").classList.add("show");
@@ -1810,6 +1864,9 @@ function removePhoto(){
   if(objectUrl){URL.revokeObjectURL(objectUrl); objectUrl=null;}
   state.source=makeDemoSource(); state.isDemo=true; state.sourceName="";
   state.paperMode=false; state.autoCrop=null; state.faceBox=null;
+  state.photoZoom=100; state.photoX=50; state.photoY=32;
+  $("photoZoom").value=100; $("photoZoomVal").textContent="100%";
+  $("photoX").value=50; $("photoY").value=32;
   $("photobar").classList.remove("show");
   $("photoActions").classList.add("hidden");
   $("dropzone").classList.remove("hidden");
@@ -1850,7 +1907,7 @@ bindRange("detail",function(v){
   state.detail=v;
   $("detailVal").textContent = v>=84?t("detailFine"):(v>=45?t("detailBalanced"):t("detailBold"));
 });
-bindRange("contrast",function(v){state.contrast=v;});
+bindRange("contrast",function(v){state.contrast=v;$("contrastVal").textContent=Math.round(v);});
 
 $("modeLangs").addEventListener("click",function(){setMode("langs");});
 $("modeCustom").addEventListener("click",function(){setMode("custom");});
@@ -1885,6 +1942,7 @@ $("signatureSwitch").addEventListener("click",function(){
 /* ---------- Theme (Dark / System / Day) ---------- */
 function setTheme(name){
   document.documentElement.setAttribute("data-theme",name);
+  try{ localStorage.setItem("jlm-theme",name); }catch(e){}
   document.querySelectorAll("[data-theme-btn]").forEach(function(b){
     b.setAttribute("aria-pressed",b.getAttribute("data-theme-btn")===name?"true":"false");
   });
@@ -1892,11 +1950,12 @@ function setTheme(name){
 document.querySelectorAll("[data-theme-btn]").forEach(function(b){
   b.addEventListener("click",function(){setTheme(b.getAttribute("data-theme-btn"));});
 });
-setTheme("system");
+try{ setTheme(localStorage.getItem("jlm-theme")||"system"); }catch(e){ setTheme("system"); }
 
 /* ---------- i18n ---------- */
 function applyLang(code){
   state.lang=code;
+  try{ localStorage.setItem("jlm-lang",code); }catch(e){}
   var rtl=(code==="ar"||code==="ur");
   document.documentElement.lang=code;
   document.documentElement.dir=rtl?"rtl":"ltr";
@@ -1910,6 +1969,10 @@ function applyLang(code){
     el.placeholder=t(el.getAttribute("data-i18n-ph"));
   });
   $("detailVal").textContent = state.detail>=84?t("detailFine"):(state.detail>=45?t("detailBalanced"):t("detailBold"));
+  $("zoomRange").setAttribute("aria-label",t("zoom"));
+  $("fileInput").setAttribute("aria-label",t("addPhoto"));
+  $("signatureSwitch").setAttribute("aria-label",t("signature"));
+  $("musicSwitch").setAttribute("aria-label",t("music"));
   updateWordsSub();
 }
 $("uiLang").addEventListener("change",function(e){applyLang(e.target.value);});
@@ -2128,8 +2191,8 @@ function drawTransform(ctx,w,h,elapsed,orig,sketch,mosaic){
       ctx.lineTo(ART.x,ART.y+ART.h);
       ctx.closePath(); ctx.clip();
     }
-    var stepX=44, stepY=44;
-    ctx.strokeStyle=rgba(lastBgColor,0.85*alpha); ctx.lineWidth=4;
+    var stepX=36, stepY=Math.max(9,mosaicFontPx*1.22);
+    ctx.strokeStyle=rgba(lastBgColor,0.85*alpha); ctx.lineWidth=2;
     ctx.beginPath();
     for(var gx=ART.x+stepX; gx<ART.x+ART.w; gx+=stepX){ ctx.moveTo(gx,ART.y); ctx.lineTo(gx,ART.y+ART.h); }
     for(var gy=ART.y+stepY; gy<ART.y+ART.h; gy+=stepY){ ctx.moveTo(ART.x,gy); ctx.lineTo(ART.x+ART.w,gy); }
@@ -2419,18 +2482,16 @@ function startPreview(){
   var loopSec=16*0.833;
   scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,loopSec);
   previewUntil=Date.now()+loopSec*1000;
+  // Preview plays one loop, then stops by itself (the switch stays on
+  // for the creation video; it is not an endless background player).
   previewTimer=setInterval(function(){
-    if(!musicOn){ stopPreview(); return; }
-    if(Date.now()>previewUntil-400){
-      scheduleMusic(ctx,musicMaster,ctx.currentTime+0.06,loopSec);
-      previewUntil=Date.now()+loopSec*1000;
-    }
+    if(!musicOn || Date.now()>previewUntil-400) stopPreview();
   },500);
 }
 $("musicSwitch").addEventListener("click",function(){
   musicOn=!musicOn;
   this.setAttribute("aria-checked",musicOn?"true":"false");
-  if(musicOn) startPreview();
+  if(musicOn){ if(transformRaf||transformTimer) playMusicFor(TRANSFORM_MS/1000); else startPreview(); }
   else stopPreview();
 });
 
@@ -2442,6 +2503,7 @@ function saveBlob(blob,name){
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
 }
 $("downloadPng").addEventListener("click",function(){
+  render();   // flush any pending slider change so the file matches the screen
   var out=document.createElement("canvas"); out.width=W; out.height=H;
   var octx=out.getContext("2d");
   octx.drawImage($("art"),0,0);
@@ -2463,6 +2525,7 @@ $("downloadVideo").addEventListener("click",function(){
   var mime="";
   for(var i=0;i<mimes.length;i++){ if(MediaRecorder.isTypeSupported(mimes[i])){mime=mimes[i];break;} }
   if(!mime){ setStatus(t("videoUnsupported"),"error"); return; }
+  render();
   var vw=720, vh=900;
   var vc=document.createElement("canvas"); vc.width=vw; vc.height=vh;
   var vx=vc.getContext("2d");
@@ -2486,10 +2549,11 @@ $("downloadVideo").addEventListener("click",function(){
   catch(e){ rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}); }
   var chunks=[];
   rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+  rec.onerror=function(){ btn.disabled=false; setStatus(t("videoUnsupported"),"error"); };
   rec.onstop=function(){
     btn.disabled=false;
     var ext=mime.indexOf("mp4")>=0?"mp4":"webm";
-    saveBlob(new Blob(chunks,{type:mime}),"jazz-love-mosaic-zoom."+ext);
+    saveBlob(new Blob(chunks,{type:mime}),"jazz-love-mosaic-creation."+ext);
     setSteps(3);
     setStatus(t("videoReady"),"ok");
   };
@@ -2502,6 +2566,8 @@ $("downloadVideo").addEventListener("click",function(){
     var el=now-t0;
     drawTransform(vx,vw,vh,el,origPoster,sketchPoster,mosaicPoster);
     drawOverlay(vx,vw,vh,overlayAlphaFor(el));
+    if(!frame._p || Math.abs(el-frame._p)>400){ frame._p=el;
+      setStatus(t("recording")+" "+Math.min(100,Math.round(el/(dur+hold)*100))+"%",""); }
     if(el<dur+hold) requestAnimationFrame(frame);
     else rec.stop();
   }
@@ -2511,7 +2577,9 @@ $("downloadVideo").addEventListener("click",function(){
 /* ---------- Init ---------- */
 state.source=makeDemoSource();
 syncOverlay();
-applyLang("en");
+try{ var savedLang=localStorage.getItem("jlm-lang");
+  if(savedLang && I18N[savedLang]){ $("uiLang").value=savedLang; applyLang(savedLang); } else applyLang("en");
+}catch(e){ applyLang("en"); }
 setSteps(1);
 render();
 applyView();

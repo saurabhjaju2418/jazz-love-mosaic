@@ -11,7 +11,7 @@ Turn a photo into a typographic portrait made of thousands of tiny "I love you" 
 4. Zoom to reveal the portrait, then download the output image.
 
 ## Privacy
-Your photo never leaves your device. Everything is processed locally in your browser with Canvas — nothing is uploaded or stored on a server.
+Your photo never leaves your device. Everything is processed locally in your browser with Canvas — nothing is uploaded to a server. Only your language/theme choices are remembered in your own browser (localStorage).
 
 ## Features
 - Photo → exact colour sketch → tiny slices → multilingual "I love you" letters in each slice's exact colour
